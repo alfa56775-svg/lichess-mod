@@ -1202,9 +1202,8 @@ jobs:
         run: |
           git apply --ignore-whitespace --verbose ../mod.patch
           git status --short
-          # Give the modified app its own Android package name so it installs beside official Lichess.
-          sed -i 's/applicationId = "org.lichess.mobileV2"/applicationId = "org.lichess.mobileV2.classification"/' android/app/build.gradle.kts
-          grep -q 'applicationId = "org.lichess.mobileV2.classification"' android/app/build.gradle.kts
+          # Keep the official applicationId so the existing google-services.json remains valid.
+          grep -q 'applicationId = "org.lichess.mobileV2"' android/app/build.gradle.kts
 
       - name: Set up JDK 17
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -1221,6 +1220,30 @@ jobs:
         with:
           cache: true
           flutter-version-file: src/pubspec.yaml
+
+      # Maven Central occasionally rate-limits GitHub-hosted runners (HTTP 429).
+      # Put Google's read-only Maven Central mirror first for Gradle plugin resolution.
+      - name: Add Maven Central mirror for Gradle plugins
+        working-directory: src
+        shell: bash
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          path = Path("android/settings.gradle.kts")
+          content = path.read_text()
+          start = content.find("pluginManagement {")
+          if start < 0:
+              raise SystemExit("Could not find pluginManagement block in android/settings.gradle.kts")
+          repo = content.find("repositories {", start)
+          if repo < 0:
+              raise SystemExit("Could not find pluginManagement repositories block")
+          insertion = repo + len("repositories {")
+          mirror = '\n        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+          if "maven-central.storage-download.googleapis.com/maven2" not in content:
+              content = content[:insertion] + mirror + content[insertion:]
+              path.write_text(content)
+          print("Configured Google Maven Central mirror in pluginManagement.")
+          PYCODE
 
       - name: Install dependencies
         working-directory: src
@@ -1246,8 +1269,8 @@ jobs:
           lib/src/view/analysis
 
       # The APK needs a signing key. This temporary key is regenerated on every workflow run.
-      # The separate applicationId allows coexistence with official Lichess; uninstall an older
-      # modified APK before installing a newly built one because its signing key will differ.
+      # The applicationId stays the official Lichess ID. The temporary signing key is regenerated
+      # on every run, so uninstall the previous modified APK before installing a newly built one.
       - name: Create a signing key
         working-directory: src/android
         run: |
@@ -1262,11 +1285,24 @@ jobs:
 
       - name: Build the APK
         working-directory: src
-        run: >
-          flutter build apk --release
-          --dart-define=LICHESS_HOST=lichess.org
-          --dart-define=LICHESS_WS_HOST=socket.lichess.org
-          --dart-define=LICHESS_WS_SECRET=wG1OLhUR3CSXdDybqrtIW227QGrtiM3d
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4; do
+            echo "APK build attempt $attempt of 4"
+            if flutter build apk --release \
+              --dart-define=LICHESS_HOST=lichess.org \
+              --dart-define=LICHESS_WS_HOST=socket.lichess.org \
+              --dart-define=LICHESS_WS_SECRET=wG1OLhUR3CSXdDybqrtIW227QGrtiM3d; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 30))
+              echo "Build failed; waiting ${delay}s before retrying..."
+              sleep "$delay"
+            fi
+          done
+          echo "APK build failed after 4 attempts."
+          exit 1
 
       - name: Upload the APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
