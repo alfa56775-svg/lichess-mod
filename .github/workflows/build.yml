@@ -61,10 +61,10 @@ jobs:
                _refreshCurrentNode(recomputeRootView: !isSameEvalString);
           diff --git a/lib/src/model/analysis/move_classification.dart b/lib/src/model/analysis/move_classification.dart
           new file mode 100644
-          index 0000000..79025f2
+          index 0000000..78ef0e0
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
-          @@ -0,0 +1,459 @@
+          @@ -0,0 +1,482 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
@@ -116,16 +116,25 @@ jobs:
           +  };
           +}
           +
-          +/// The minimal depth of a local engine evaluation to be used to classify a move.
+          +/// The minimal depth of an evaluation to be used to classify a move.
           +///
           +/// Shallower evaluations are too noisy and would make the classification flip while the engine
           +/// deepens its search.
-          +const int kClassificationMinDepth = 12;
+          +const int kClassificationMinDepth = 10;
+          +
+          +/// Whether [eval] is reliable enough to classify a move: it is deep enough, or the local engine
+          +/// searched for about a second.
+          +bool isEvalMature(ClientEval eval) {
+          +  if (eval.pvs.isEmpty) return false;
+          +  if (eval.depth >= kClassificationMinDepth) return true;
+          +  return eval is LocalEval && eval.millis >= 800;
+          +}
           +
           +// Thresholds, expressed as a loss of "expected points" (the winning probability in [0, 1]) for the
           +// player who moved. They follow the ones published by Chess.com for its Game Review.
           +const double _kBestLoss = 0.005;
           +const double _kExcellentLoss = 0.02;
+          +const double _kBrilliantLoss = 0.03;
           +const double _kGoodLoss = 0.05;
           +const double _kInaccuracyLoss = 0.10;
           +const double _kMistakeLoss = 0.20;
@@ -135,8 +144,8 @@ jobs:
           +const double _kOpponentErrorLoss = 0.10;
           +
           +/// A "great" move is the only good move: the second best move must lose at least that much.
-          +const double _kOnlyMoveGap = 0.15;
-          +const double _kOnlyMoveGapWithOutcomeChange = 0.10;
+          +const double _kOnlyMoveGap = 0.20;
+          +const double _kOnlyMoveGapWithOutcomeChange = 0.12;
           +
           +const Map<Role, int> _kRoleValues = {
           +  Role.pawn: 1,
@@ -159,7 +168,7 @@ jobs:
           +/// The local evaluation of [node], if it is deep enough to be used.
           +ClientEval? _localEval(ViewNode node) {
           +  final eval = node.eval;
-          +  if (eval == null || eval.depth < kClassificationMinDepth || eval.pvs.isEmpty) return null;
+          +  if (eval == null || !isEvalMature(eval)) return null;
           +  if (eval.cp == null && eval.mate == null) return null;
           +  return eval;
           +}
@@ -253,7 +262,7 @@ jobs:
           +      : null;
           +
           +  final MoveClass result;
-          +  if (loss <= _kExcellentLoss &&
+          +  if (loss <= _kBrilliantLoss &&
           +      _isBrilliant(
           +        parent: parent,
           +        branch: branch,
@@ -361,13 +370,16 @@ jobs:
           +  required double? secondBest,
           +  required IList<UCIMove>? playedLine,
           +}) {
-          +  // Not in a bad position after the move.
-          +  if (after < 0.45) return false;
+          +  // The position must stay good after the sacrifice.
+          +  if (after < 0.5) return false;
           +  // Not completely winning even without finding it: when several lines are known, it is the
           +  // second best line that tells; otherwise the evaluation of the position.
-          +  if ((secondBest ?? before) >= 0.8) return false;
-          +  // Escaping a check is not a sacrifice.
-          +  if (parent.position.isCheck) return false;
+          +  if ((secondBest ?? before) >= 0.85 || before >= 0.93) return false;
+          +  // Recapturing is not a sacrifice.
+          +  final previousMove = parent is ViewBranch ? parent.sanMove.move : null;
+          +  if (branch.sanMove.isCapture && previousMove != null && previousMove.to == branch.sanMove.move.to) {
+          +    return false;
+          +  }
           +
           +  return _isSacrifice(parent.position, branch.sanMove.move, playedLine);
           +}
@@ -397,23 +409,34 @@ jobs:
           +
           +bool _exchangeLosesMaterial(Position position, Move move) {
           +  final Square from;
-          +  final Square to;
           +  switch (move) {
-          +    case NormalMove(from: final f, to: final t):
+          +    case NormalMove(from: final f):
           +      from = f;
-          +      to = t;
           +    case DropMove():
           +      return false;
           +  }
           +  final piece = position.board.pieceAt(from);
-          +  if (piece == null) return false;
-          +  if (piece.role == Role.pawn || piece.role == Role.king) return false;
+          +  if (piece == null || piece.role == Role.king) return false;
           +
           +  final mover = position.turn;
           +  final base = _materialDiff(position, mover);
           +  final next = position.playUnchecked(move);
-          +  final outcome = _exchange(next, to, mover, 6);
-          +  return outcome <= base - 2;
+          +
+          +  // Any piece (not a pawn) of the player that the opponent can win material from, after the move:
+          +  // the moved piece, or another piece that the move leaves hanging.
+          +  for (final square in next.board.piecesOf(mover, Role.knight).squares) {
+          +    if (_exchange(next, square, mover, 6) <= base - 2) return true;
+          +  }
+          +  for (final square in next.board.piecesOf(mover, Role.bishop).squares) {
+          +    if (_exchange(next, square, mover, 6) <= base - 2) return true;
+          +  }
+          +  for (final square in next.board.piecesOf(mover, Role.rook).squares) {
+          +    if (_exchange(next, square, mover, 6) <= base - 2) return true;
+          +  }
+          +  for (final square in next.board.piecesOf(mover, Role.queen).squares) {
+          +    if (_exchange(next, square, mover, 6) <= base - 2) return true;
+          +  }
+          +  return false;
           +}
           +
           +bool _lineLosesMaterial(Position position, IList<UCIMove>? line) {
@@ -524,8 +547,32 @@ jobs:
           +    for (final entry in counts.entries) entry.key: entry.value.toIMap(),
           +  });
           +}
+          diff --git a/lib/src/model/auth/bearer.dart b/lib/src/model/auth/bearer.dart
+          index 474ccbd..21db3d5 100644
+          --- a/lib/src/model/auth/bearer.dart
+          +++ b/lib/src/model/auth/bearer.dart
+          @@ -1,13 +1,6 @@
+          -import 'dart:convert';
+          -
+          -import 'package:crypto/crypto.dart';
+          -
+          -import 'package:lichess_mobile/src/constants.dart';
+          -
+          -final hmacSha1 = Hmac(sha1, utf8.encode(kLichessWSSecret));
+          -
+          -/// Sign a bearer token with the lichess secret.
+          -String signBearerToken(String token) {
+          -  final digest = hmacSha1.convert(utf8.encode(token));
+          -  return '$token:$digest';
+          -}
+          +/// Returns the bearer token to send to the server.
+          +///
+          +/// The official app signs the token with a secret that is private to the Lichess servers, which
+          +/// a self-built app does not have: a wrong signature makes the server reject the token, so the
+          +/// token is sent as is.
+          +String signBearerToken(String token) => token;
           diff --git a/lib/src/model/engine/evaluation_mixin.dart b/lib/src/model/engine/evaluation_mixin.dart
-          index deb7ddc..be23641 100644
+          index deb7ddc..d47b7a3 100644
           --- a/lib/src/model/engine/evaluation_mixin.dart
           +++ b/lib/src/model/engine/evaluation_mixin.dart
           @@ -5,6 +5,7 @@ import 'package:deep_pick/deep_pick.dart';
@@ -562,7 +609,7 @@ jobs:
           +  StreamSubscription<EvalResult>? _reviewSubscription;
           +  DateTime _lastEvalRequest = DateTime.fromMillisecondsSinceEpoch(0);
           +  bool _reviewWorkRunning = false;
-          +  final Set<UciPath> _reviewedPaths = {};
+          +  final Map<UciPath, int> _reviewAttempts = {};
           +
           +  /// Called when the background review has stored new evaluations in the tree.
           +  void onMainlineReviewProgress() {}
@@ -573,12 +620,12 @@ jobs:
           +  /// The review pauses while the user asks for evaluations of their own.
           +  void startMainlineReview() {
           +    _reviewTimer?.cancel();
-          +    _reviewTimer = Timer.periodic(const Duration(milliseconds: 500), (_) => _reviewTick());
+          +    _reviewTimer = Timer.periodic(const Duration(milliseconds: 200), (_) => _reviewTick());
           +  }
           +
           +  bool _needsReview(Node node) {
           +    final eval = node.eval;
-          +    return eval == null || eval.depth < kClassificationMinDepth || eval.pvs.length < 2;
+          +    return eval == null || !isEvalMature(eval) || eval.pvs.length < 2;
           +  }
           +
           +  void _reviewTick() {
@@ -593,7 +640,7 @@ jobs:
           +      onMainlineReviewProgress();
           +    }
           +
-          +    if (DateTime.now().difference(_lastEvalRequest) < const Duration(seconds: 5)) return;
+          +    if (DateTime.now().difference(_lastEvalRequest) < const Duration(seconds: 3)) return;
           +
           +    Node node = positionTree;
           +    var path = UciPath.empty;
@@ -602,7 +649,7 @@ jobs:
           +    var next = true;
           +    while (next) {
           +      if (!node.position.isGameOver &&
-          +          !_reviewedPaths.contains(path) &&
+          +          (_reviewAttempts[path] ?? 0) < 3 &&
           +          _needsReview(node)) {
           +        target = node;
           +        targetPath = path;
@@ -625,13 +672,13 @@ jobs:
           +      return;
           +    }
           +
-          +    _reviewedPaths.add(targetPath);
+          +    _reviewAttempts[targetPath] = (_reviewAttempts[targetPath] ?? 0) + 1;
           +    final work = EvalWork(
           +      id: curState.evaluationContext.id,
           +      variant: curState.evaluationContext.variant,
           +      threads: budget.analysisThreads(evaluationPrefs.numEngineCores),
           +      path: targetPath,
-          +      searchTime: const Duration(milliseconds: 1500),
+          +      searchTime: const Duration(milliseconds: 1000),
           +      multiPv: evaluationPrefs.numEvalLines < 2 ? 2 : evaluationPrefs.numEvalLines,
           +      threatMode: false,
           +      initialPosition: curState.evaluationContext.initialPosition,
