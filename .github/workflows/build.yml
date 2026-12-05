@@ -61,14 +61,15 @@ jobs:
                _refreshCurrentNode(recomputeRootView: !isSameEvalString);
           diff --git a/lib/src/model/analysis/move_classification.dart b/lib/src/model/analysis/move_classification.dart
           new file mode 100644
-          index 0000000..1c86c7f
+          index 0000000..79025f2
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
-          @@ -0,0 +1,458 @@
+          @@ -0,0 +1,459 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
           +import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+          +import 'package:lichess_mobile/src/model/common/chess.dart';
           +import 'package:lichess_mobile/src/model/common/eval.dart';
           +import 'package:lichess_mobile/src/model/common/node.dart';
           +import 'package:lichess_mobile/src/model/common/uci.dart';
@@ -751,7 +752,7 @@ jobs:
                          blackUser: analysisState.archivedGame?.black.user,
                          acplChartParams: analysisState.acplChartData != null
           diff --git a/lib/src/view/analysis/game_analysis_board.dart b/lib/src/view/analysis/game_analysis_board.dart
-          index 7fe87ff..e87fea6 100644
+          index 7fe87ff..f8ae179 100644
           --- a/lib/src/view/analysis/game_analysis_board.dart
           +++ b/lib/src/view/analysis/game_analysis_board.dart
           @@ -4,6 +4,8 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -769,7 +770,7 @@ jobs:
 
           +  @override
           +  MoveClass? get currentMoveClass {
-          +    final ViewNode? root = analysisState.root;
+          +    final root = analysisState.root;
           +    return root == null ? null : classifyPath(root, analysisState.currentPath);
           +  }
           +
