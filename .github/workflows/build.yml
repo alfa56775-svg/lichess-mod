@@ -34,12 +34,37 @@ jobs:
       - name: Write the move classification patch
         run: |
           cat > mod.patch <<'PATCH_EOF'
+          diff --git a/lib/src/model/analysis/analysis_controller.dart b/lib/src/model/analysis/analysis_controller.dart
+          index 93909a7..25cac35 100644
+          --- a/lib/src/model/analysis/analysis_controller.dart
+          +++ b/lib/src/model/analysis/analysis_controller.dart
+          @@ -353,6 +353,7 @@ class AnalysisController(final AnalysisOptions options)
+                     if (!ref.mounted) return;
+                     if (state.requireValue.isEngineAvailable(evaluationPrefs)) {
+                       requestEval();
+          +            if (options case ArchivedGame() || Pgn()) startMainlineReview();
+                     } else if (options case ActiveCorrespondenceGame(:final gameFullId)) {
+                       socketClient.send('startWatching', gameFullId.gameId.value);
+                     }
+          @@ -428,6 +429,12 @@ class AnalysisController(final AnalysisOptions options)
+               _addNewLiveMoves([fenEvent.lastMove]);
+             }
+
+          +  @override
+          +  void onMainlineReviewProgress() {
+          +    if (!ref.mounted) return;
+          +    _refreshCurrentNode(recomputeRootView: true);
+          +  }
+          +
+             @override
+             void onCurrentPathEvalChanged(bool isSameEvalString) {
+               _refreshCurrentNode(recomputeRootView: !isSameEvalString);
           diff --git a/lib/src/model/analysis/move_classification.dart b/lib/src/model/analysis/move_classification.dart
           new file mode 100644
-          index 0000000..1ff9ea1
+          index 0000000..1c86c7f
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
-          @@ -0,0 +1,330 @@
+          @@ -0,0 +1,458 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
@@ -51,15 +76,15 @@ jobs:
           +/// The quality of a move, in the spirit of the "Game Review" of other chess sites.
           +///
           +/// The classification is computed on the client from the evaluations stored in the analysis tree
-          +/// (server analysis or local engine), see [classifyMove].
+          +/// (local engine, or server analysis), see [classifyMove].
           +enum MoveClass {
-          +  /// A good sacrifice that is also (nearly) the best move.
+          +  /// A good piece sacrifice that is also the best or nearly the best move.
           +  brilliant,
           +
-          +  /// A critical move: the only good move, or a move that turns the game around.
+          +  /// A critical move: the only good move of a position.
           +  great,
           +
-          +  /// The engine's top choice (or equivalent).
+          +  /// The engine's top choice.
           +  best,
           +
           +  /// Almost as good as the best move.
@@ -71,16 +96,16 @@ jobs:
           +  /// An opening book move.
           +  book,
           +
-          +  /// Loses a bit of the winning chances (same threshold as Lichess).
+          +  /// Loses a bit of the winning chances.
           +  inaccuracy,
           +
-          +  /// Loses a significant part of the winning chances (same threshold as Lichess).
+          +  /// Loses a significant part of the winning chances.
           +  mistake,
           +
           +  /// A missed chance: the opponent erred but the move did not take advantage of it.
           +  miss,
           +
-          +  /// Loses a large part of the winning chances (same threshold as Lichess).
+          +  /// Loses a large part of the winning chances.
           +  blunder;
           +
           +  /// Whether the move is considered an error.
@@ -90,20 +115,27 @@ jobs:
           +  };
           +}
           +
-          +// Thresholds, expressed as a loss of winning probability in [0, 1] for the player who moved.
-          +//
-          +// The inaccuracy / mistake / blunder thresholds are the ones used by Lichess (0.1, 0.2 and 0.3 on
-          +// the [-1, 1] winning chances scale), so they agree with the server analysis.
+          +/// The minimal depth of a local engine evaluation to be used to classify a move.
+          +///
+          +/// Shallower evaluations are too noisy and would make the classification flip while the engine
+          +/// deepens its search.
+          +const int kClassificationMinDepth = 12;
+          +
+          +// Thresholds, expressed as a loss of "expected points" (the winning probability in [0, 1]) for the
+          +// player who moved. They follow the ones published by Chess.com for its Game Review.
           +const double _kBestLoss = 0.005;
           +const double _kExcellentLoss = 0.02;
           +const double _kGoodLoss = 0.05;
-          +const double _kInaccuracyLoss = 0.05;
-          +const double _kMistakeLoss = 0.10;
-          +const double _kBlunderLoss = 0.15;
+          +const double _kInaccuracyLoss = 0.10;
+          +const double _kMistakeLoss = 0.20;
           +
-          +/// Minimal drop of the opponent's winning probability, on their previous move, to consider that
-          +/// they made an error that could have been exploited.
+          +/// Minimal drop of the opponent's expected points, on their previous move, to consider that they
+          +/// made an error that could have been exploited.
           +const double _kOpponentErrorLoss = 0.10;
+          +
+          +/// A "great" move is the only good move: the second best move must lose at least that much.
+          +const double _kOnlyMoveGap = 0.15;
+          +const double _kOnlyMoveGapWithOutcomeChange = 0.10;
           +
           +const Map<Role, int> _kRoleValues = {
           +  Role.pawn: 1,
@@ -114,27 +146,40 @@ jobs:
           +  Role.king: 0,
           +};
           +
-          +/// Win probability in [0, 1] of the position's evaluation for [side], or `null` if there is no
-          +/// usable evaluation.
-          +double? _winProb(ViewNode node, Side side) {
+          +/// Classifications that can't change any more, keyed by position and move.
+          +///
+          +/// Once a move is classified with reliable evaluations, deeper evaluations that come later do not
+          +/// change the verdict, so that the classification does not flip while the engine keeps searching.
+          +final Map<String, MoveClass> _finalClasses = {};
+          +
+          +/// Expected points in [0, 1] of an evaluation for [side].
+          +double _expectedPoints(Eval eval, Side side) => (eval.winningChances(side) + 1) / 2;
+          +
+          +/// The local evaluation of [node], if it is deep enough to be used.
+          +ClientEval? _localEval(ViewNode node) {
+          +  final eval = node.eval;
+          +  if (eval == null || eval.depth < kClassificationMinDepth || eval.pvs.isEmpty) return null;
+          +  if (eval.cp == null && eval.mate == null) return null;
+          +  return eval;
+          +}
+          +
+          +/// The server evaluation of [node], if any.
+          +ExternalEval? _serverEval(ViewNode node) {
+          +  if (node is! ViewBranch) return null;
+          +  final eval = node.serverEval;
+          +  return eval != null && eval.hasEval ? eval : null;
+          +}
+          +
+          +/// Expected points of [node] for [side], using local evals if [useLocal], server evals otherwise.
+          +double? _expectedPointsOf(ViewNode node, Side side, {required bool useLocal}) {
           +  final position = node.position;
           +  if (position.isCheckmate) {
           +    // the side to move is mated
           +    return position.turn == side ? 0.0 : 1.0;
           +  }
-          +  if (position.isGameOver) {
-          +    return 0.5;
-          +  }
-          +  final Eval? eval;
-          +  if (node is ViewBranch) {
-          +    final serverEval = node.serverEval;
-          +    eval = serverEval != null && serverEval.hasEval ? serverEval : node.eval;
-          +  } else {
-          +    eval = node.eval;
-          +  }
-          +  if (eval == null) return null;
-          +  if (eval.cp == null && eval.mate == null) return null;
-          +  return (eval.winningChances(side) + 1) / 2;
+          +  if (position.isGameOver) return 0.5;
+          +  final Eval? eval = useLocal ? _localEval(node) : _serverEval(node);
+          +  return eval == null ? null : _expectedPoints(eval, side);
           +}
           +
           +/// Classifies the move leading to [branch].
@@ -153,108 +198,195 @@ jobs:
           +    return MoveClass.book;
           +  }
           +
+          +  final key = '${parent.position.fen} ${branch.sanMove.move.uci}';
+          +  final known = _finalClasses[key];
+          +  if (known != null) return known;
+          +
+          +  // Local evaluations are preferred since they come with several lines, which are needed to find
+          +  // great and brilliant moves. Both positions must be evaluated by the same source, so that the
+          +  // two evaluations can be compared.
+          +  final localParent = _localEval(parent);
+          +  final canUseLocal =
+          +      localParent != null &&
+          +      (branch.position.isGameOver || _localEval(branch) != null);
+          +
+          +  final bool useLocal;
+          +  if (canUseLocal) {
+          +    useLocal = true;
+          +  } else if (_serverEval(parent) != null || (parent is ViewRoot)) {
+          +    useLocal = false;
+          +  } else {
+          +    return null;
+          +  }
+          +
           +  final mover = parent.position.turn;
-          +  final before = _winProb(parent, mover);
-          +  final after = _winProb(branch, mover);
-          +  if (before == null || after == null) return null;
+          +  final before = _expectedPointsOf(parent, mover, useLocal: useLocal);
+          +  final afterChild = _expectedPointsOf(branch, mover, useLocal: useLocal);
+          +  if (before == null || afterChild == null) return null;
           +
-          +  final parentEval = parent.eval;
           +  final playedUci = branch.sanMove.move.uci;
-          +  final isEngineBestMove = parentEval is ClientEval && parentEval.bestMove?.uci == playedUci;
+          +  final pvs = useLocal ? localParent!.pvs : IList<PvData>();
           +
-          +  final loss = isEngineBestMove ? 0.0 : math.max(0.0, before - after);
+          +  // What the played move is worth, looked up in the lines of the parent search when possible: the
+          +  // lines come from a single search and are thus more consistent than two separate evaluations.
+          +  var after = afterChild;
+          +  var isBest = false;
+          +  for (var i = 0; i < pvs.length; i++) {
+          +    if (pvs[i].moves.isEmpty || pvs[i].moves.first != playedUci) continue;
+          +    if (i == 0) isBest = true;
+          +    if (pvs[i].cp != null || pvs[i].mate != null) {
+          +      after = (pvs[i].winningChances(mover) + 1) / 2;
+          +    }
+          +    break;
+          +  }
           +
-          +  // How much the opponent lost with their previous move (from their point of view).
+          +  final loss = isBest ? 0.0 : math.max(0.0, before - after);
+          +
           +  final double? opponentLoss = grandparent == null
           +      ? null
-          +      : _opponentLoss(grandparent: grandparent, parent: parent, opponent: mover.opposite);
+          +      : _opponentLoss(grandparent: grandparent, parent: parent, opponent: mover.opposite, useLocal);
           +
-          +  if (loss <= _kExcellentLoss && after >= 0.4 && before < 0.9) {
-          +    if (_isSacrifice(parent.position, branch.sanMove.move)) {
-          +      return MoveClass.brilliant;
-          +    }
+          +  // The second best line, for the moves that are "the only good move".
+          +  final double? secondBest = pvs.length >= 2 && pvs[1].moves.isNotEmpty
+          +      ? (pvs[1].winningChances(mover) + 1) / 2
+          +      : null;
+          +
+          +  final MoveClass result;
+          +  if (loss <= _kExcellentLoss &&
+          +      _isBrilliant(
+          +        parent: parent,
+          +        branch: branch,
+          +        before: before,
+          +        after: after,
+          +        secondBest: secondBest,
+          +        playedLine: _lineStartingWith(pvs, playedUci),
+          +      )) {
+          +    result = MoveClass.brilliant;
+          +  } else if (loss <= _kBestLoss) {
+          +    result = isBest &&
+          +            _isGreat(
+          +              parent: parent,
+          +              branch: branch,
+          +              before: before,
+          +              best: before,
+          +              secondBest: secondBest,
+          +            )
+          +        ? MoveClass.great
+          +        : MoveClass.best;
+          +  } else if (loss <= _kExcellentLoss) {
+          +    result = MoveClass.excellent;
+          +  } else if (loss <= _kGoodLoss) {
+          +    result = MoveClass.good;
+          +  } else if (loss > _kMistakeLoss) {
+          +    result = MoveClass.blunder;
+          +  } else if (opponentLoss != null &&
+          +      opponentLoss >= _kOpponentErrorLoss &&
+          +      before >= 0.6 &&
+          +      after < 0.7) {
+          +    result = MoveClass.miss;
+          +  } else if (loss > _kInaccuracyLoss) {
+          +    result = MoveClass.mistake;
+          +  } else {
+          +    result = MoveClass.inaccuracy;
           +  }
           +
-          +  if (loss <= _kBestLoss) {
-          +    if (_isGreat(
-          +      parentEval: parentEval,
-          +      branch: branch,
-          +      before: before,
-          +      after: after,
-          +      grandparent: grandparent,
-          +      mover: mover,
-          +    )) {
-          +      return MoveClass.great;
-          +    }
-          +    return MoveClass.best;
+          +  // The verdict is kept once it relies on several lines (local engine) or on the server analysis.
+          +  if (!useLocal || pvs.length >= 2) {
+          +    if (_finalClasses.length > 5000) _finalClasses.clear();
+          +    _finalClasses[key] = result;
           +  }
-          +  if (loss <= _kExcellentLoss) return MoveClass.excellent;
-          +  if (loss < _kGoodLoss) return MoveClass.good;
-          +
-          +  if (loss >= _kBlunderLoss) return MoveClass.blunder;
-          +
-          +  // From here the move is an inaccuracy or a mistake. If the opponent has just erred and the
-          +  // player was clearly better, it is rather a missed opportunity.
-          +  if (opponentLoss != null && opponentLoss >= _kOpponentErrorLoss && before >= 0.6) {
-          +    return MoveClass.miss;
-          +  }
-          +  if (loss >= _kMistakeLoss) return MoveClass.mistake;
-          +  if (loss >= _kInaccuracyLoss) return MoveClass.inaccuracy;
-          +  return MoveClass.good;
+          +  return result;
           +}
           +
-          +double? _opponentLoss({
+          +double? _opponentLoss(
+          +  bool useLocal, {
           +  required ViewNode grandparent,
           +  required ViewNode parent,
           +  required Side opponent,
           +}) {
-          +  final b = _winProb(grandparent, opponent);
-          +  final a = _winProb(parent, opponent);
+          +  final b = _expectedPointsOf(grandparent, opponent, useLocal: useLocal);
+          +  final a = _expectedPointsOf(parent, opponent, useLocal: useLocal);
           +  if (b == null || a == null) return null;
           +  return math.max(0.0, b - a);
           +}
           +
+          +/// The line, among [pvs], that starts with the move [uci].
+          +IList<UCIMove>? _lineStartingWith(IList<PvData> pvs, UCIMove uci) {
+          +  for (final pv in pvs) {
+          +    if (pv.moves.isNotEmpty && pv.moves.first == uci) return pv.moves;
+          +  }
+          +  return null;
+          +}
+          +
+          +/// Winning outcome band of the expected points: 2 winning, 1 equal, 0 losing.
+          +int _band(double expectedPoints) => expectedPoints >= 0.65 ? 2 : (expectedPoints <= 0.35 ? 0 : 1);
+          +
+          +int _legalMovesCount(Position position) =>
+          +    position.legalMoves.values.fold<int>(0, (total, squares) => total + squares.size);
+          +
+          +/// Whether the best move is "great": the only good move, which is not easy to find.
           +bool _isGreat({
-          +  required Eval? parentEval,
+          +  required ViewNode parent,
+          +  required ViewBranch branch,
+          +  required double before,
+          +  required double best,
+          +  required double? secondBest,
+          +}) {
+          +  // It takes at least two lines to know whether a move is the only good one.
+          +  if (secondBest == null) return false;
+          +  // Nothing critical when the game is practically decided.
+          +  if (before >= 0.95 || before <= 0.03) return false;
+          +  // Forced moves are not great.
+          +  if (_legalMovesCount(parent.position) <= 1) return false;
+          +
+          +  // Recapturing is obvious.
+          +  final previousMove = parent is ViewBranch ? parent.sanMove.move : null;
+          +  if (branch.sanMove.isCapture && previousMove != null && previousMove.to == branch.sanMove.move.to) {
+          +    return false;
+          +  }
+          +
+          +  final gap = best - secondBest;
+          +  if (gap >= _kOnlyMoveGap) return true;
+          +  return gap >= _kOnlyMoveGapWithOutcomeChange && _band(secondBest) < _band(best);
+          +}
+          +
+          +/// Whether the move is "brilliant": a good piece sacrifice, not played from a position that was
+          +/// already completely winning, and that does not leave the player in a bad position.
+          +bool _isBrilliant({
+          +  required ViewNode parent,
           +  required ViewBranch branch,
           +  required double before,
           +  required double after,
-          +  required ViewNode? grandparent,
-          +  required Side mover,
+          +  required double? secondBest,
+          +  required IList<UCIMove>? playedLine,
           +}) {
-          +  if (before >= 0.9) return false;
+          +  // Not in a bad position after the move.
+          +  if (after < 0.45) return false;
+          +  // Not completely winning even without finding it: when several lines are known, it is the
+          +  // second best line that tells; otherwise the evaluation of the position.
+          +  if ((secondBest ?? before) >= 0.8) return false;
+          +  // Escaping a check is not a sacrifice.
+          +  if (parent.position.isCheck) return false;
           +
-          +  // Preferred criterion: the only good move, which needs several lines from the local engine.
-          +  if (parentEval is ClientEval) {
-          +    final moves = parentEval.bestMoves;
-          +    if (moves.length >= 2) {
-          +      final gap = (moves[0].winningChances - moves[1].winningChances) / 2;
-          +      return gap >= 0.10;
-          +    }
-          +  }
-          +
-          +  // Fallback with a single evaluation: a quiet best move that turns the game around after an
-          +  // opponent's error (the player was worse and is now clearly better).
-          +  if (grandparent == null || branch.sanMove.isCapture) return false;
-          +  final previous = _winProb(grandparent, mover);
-          +  return previous != null && previous <= 0.5 && after >= 0.65 && after - previous >= 0.25;
+          +  return _isSacrifice(parent.position, branch.sanMove.move, playedLine);
           +}
           +
           +final Map<String, bool> _sacrificeCache = {};
           +
-          +/// Whether the piece moved by [move] is offered for less than what it is worth.
+          +/// Whether the player gives up material with [move].
           +///
-          +/// Only minor pieces, rooks and queens are considered. The exchanges on the destination square are
-          +/// resolved with a static exchange evaluation, and the move is a sacrifice if at least 2 points of
-          +/// material are lost compared to before the move.
-          +bool _isSacrifice(Position position, Move move) {
+          +/// Two things are considered, and either is enough:
+          +/// - the moved piece can be captured and the exchanges on its square lose material;
+          +/// - along the engine line that starts with the move, once the captures are over, the player is
+          +///   still down at least two points of material (this finds the quiet sacrifices).
+          +bool _isSacrifice(Position position, Move move, IList<UCIMove>? line) {
           +  final key = '${position.fen} ${move.uci}';
           +  final cached = _sacrificeCache[key];
           +  if (cached != null) return cached;
-          +  if (_sacrificeCache.length > 2000) _sacrificeCache.clear();
+          +  if (_sacrificeCache.length > 3000) _sacrificeCache.clear();
           +  bool result;
           +  try {
-          +    result = _computeIsSacrifice(position, move);
+          +    result = _exchangeLosesMaterial(position, move) || _lineLosesMaterial(position, line);
           +  } catch (_) {
           +    result = false;
           +  }
@@ -262,7 +394,7 @@ jobs:
           +  return result;
           +}
           +
-          +bool _computeIsSacrifice(Position position, Move move) {
+          +bool _exchangeLosesMaterial(Position position, Move move) {
           +  final Square from;
           +  final Square to;
           +  switch (move) {
@@ -283,13 +415,34 @@ jobs:
           +  return outcome <= base - 2;
           +}
           +
+          +bool _lineLosesMaterial(Position position, IList<UCIMove>? line) {
+          +  if (line == null || line.length < 2) return false;
+          +  final mover = position.turn;
+          +  final base = _materialDiff(position, mover);
+          +  var current = position;
+          +  int? settled;
+          +  final plies = math.min(line.length, 6);
+          +  for (var i = 0; i < plies; i++) {
+          +    final move = Move.parse(line[i]);
+          +    if (move == null || !current.isLegal(move)) break;
+          +    final isCapture = switch (move) {
+          +      NormalMove(:final to) => current.board.pieceAt(to) != null,
+          +      DropMove() => false,
+          +    };
+          +    current = current.playUnchecked(move);
+          +    // The opponent has just moved and did not capture: the material is settled.
+          +    if (i.isOdd && !isCapture) settled = _materialDiff(current, mover);
+          +  }
+          +  return settled != null && settled <= base - 2;
+          +}
+          +
           +int _materialDiff(Position position, Side side) =>
           +    _material(position, side) - _material(position, side.opposite);
           +
           +int _material(Position position, Side side) {
           +  var total = 0;
-          +  for (final entry in position.board.materialCount(side).entries) {
-          +    total += (_kRoleValues[entry.key] ?? 0) * entry.value;
+          +  for (final entry in _kRoleValues.entries) {
+          +    total += entry.value * position.board.piecesOf(side, entry.key).size;
           +  }
           +  return total;
           +}
@@ -370,6 +523,132 @@ jobs:
           +    for (final entry in counts.entries) entry.key: entry.value.toIMap(),
           +  });
           +}
+          diff --git a/lib/src/model/engine/evaluation_mixin.dart b/lib/src/model/engine/evaluation_mixin.dart
+          index deb7ddc..be23641 100644
+          --- a/lib/src/model/engine/evaluation_mixin.dart
+          +++ b/lib/src/model/engine/evaluation_mixin.dart
+          @@ -5,6 +5,7 @@ import 'package:deep_pick/deep_pick.dart';
+           import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+           import 'package:flutter/foundation.dart';
+           import 'package:flutter_riverpod/flutter_riverpod.dart';
+          +import 'package:lichess_mobile/src/model/analysis/move_classification.dart';
+           import 'package:lichess_mobile/src/model/common/chess.dart';
+           import 'package:lichess_mobile/src/model/common/eval.dart';
+           import 'package:lichess_mobile/src/model/common/node.dart';
+          @@ -134,6 +135,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+               ref.onDispose(() {
+                 _evalRequestDebounce.cancel();
+                 _localEngineAfterDelayDebounce.cancel();
+          +      _reviewTimer?.cancel();
+          +      _reviewSubscription?.cancel();
+                 _engineEvalSubscription?.cancel();
+                 _socketSubscription?.cancel();
+                 // Letting go of the evaluator disposes it, which releases the engine; the grace window is
+          @@ -231,6 +234,7 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+             @nonVirtual
+             void requestEval({bool goDeeper = false}) {
+               if (!state.requireValue.isEngineAvailable(evaluationPrefs)) return;
+          +    _lastEvalRequest = DateTime.now();
+
+               final delayLocalEngine =
+                   state.requireValue.alwaysRequestCloudEval &&
+          @@ -406,4 +410,96 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+                 }
+               });
+             }
+          +
+          +  Timer? _reviewTimer;
+          +  StreamSubscription<EvalResult>? _reviewSubscription;
+          +  DateTime _lastEvalRequest = DateTime.fromMillisecondsSinceEpoch(0);
+          +  bool _reviewWorkRunning = false;
+          +  final Set<UciPath> _reviewedPaths = {};
+          +
+          +  /// Called when the background review has stored new evaluations in the tree.
+          +  void onMainlineReviewProgress() {}
+          +
+          +  /// Starts evaluating every move of the mainline in the background, so that all the moves can be
+          +  /// classified without the user having to stop on each of them.
+          +  ///
+          +  /// The review pauses while the user asks for evaluations of their own.
+          +  void startMainlineReview() {
+          +    _reviewTimer?.cancel();
+          +    _reviewTimer = Timer.periodic(const Duration(milliseconds: 500), (_) => _reviewTick());
+          +  }
+          +
+          +  bool _needsReview(Node node) {
+          +    final eval = node.eval;
+          +    return eval == null || eval.depth < kClassificationMinDepth || eval.pvs.length < 2;
+          +  }
+          +
+          +  void _reviewTick() {
+          +    if (!ref.mounted || !state.hasValue) return;
+          +    final curState = state.requireValue;
+          +    if (!curState.isEngineAvailable(evaluationPrefs)) return;
+          +    final evaluatorState = ref.read(positionEvaluatorProvider(curState.evaluationContext));
+          +    if (evaluatorState.isComputing) return;
+          +
+          +    if (_reviewWorkRunning) {
+          +      _reviewWorkRunning = false;
+          +      onMainlineReviewProgress();
+          +    }
+          +
+          +    if (DateTime.now().difference(_lastEvalRequest) < const Duration(seconds: 5)) return;
+          +
+          +    Node node = positionTree;
+          +    var path = UciPath.empty;
+          +    Node? target;
+          +    UciPath? targetPath;
+          +    var next = true;
+          +    while (next) {
+          +      if (!node.position.isGameOver &&
+          +          !_reviewedPaths.contains(path) &&
+          +          _needsReview(node)) {
+          +        target = node;
+          +        targetPath = path;
+          +        break;
+          +      }
+          +      final child = node.children.firstOrNull;
+          +      if (child == null) {
+          +        next = false;
+          +      } else {
+          +        node = child;
+          +        path = path + child.id;
+          +      }
+          +    }
+          +
+          +    if (target == null || targetPath == null) {
+          +      // The review is over: bring the engine back on the current position.
+          +      _reviewTimer?.cancel();
+          +      _reviewTimer = null;
+          +      requestEval();
+          +      return;
+          +    }
+          +
+          +    _reviewedPaths.add(targetPath);
+          +    final work = EvalWork(
+          +      id: curState.evaluationContext.id,
+          +      variant: curState.evaluationContext.variant,
+          +      threads: budget.analysisThreads(evaluationPrefs.numEngineCores),
+          +      path: targetPath,
+          +      searchTime: const Duration(milliseconds: 1500),
+          +      multiPv: evaluationPrefs.numEvalLines < 2 ? 2 : evaluationPrefs.numEvalLines,
+          +      threatMode: false,
+          +      initialPosition: curState.evaluationContext.initialPosition,
+          +      steps: positionTree.branchesOn(targetPath).map(Step.fromNode).toIList(),
+          +    );
+          +
+          +    _reviewWorkRunning = true;
+          +    _reviewSubscription?.cancel();
+          +    _reviewSubscription = _evaluator.evaluate(work).listen((event) {
+          +      final (evalWork, eval) = event;
+          +      positionTree.updateAt(evalWork.path!, (n) {
+          +        final nodeEval = n.eval;
+          +        if (nodeEval is LocalEval && nodeEval.isBetter(eval)) return;
+          +        n.eval = eval;
+          +      });
+          +    });
+          +  }
+           }
           diff --git a/lib/src/view/analysis/analysis_board.dart b/lib/src/view/analysis/analysis_board.dart
           index d08bc01..d49bacc 100644
           --- a/lib/src/view/analysis/analysis_board.dart
@@ -389,21 +668,21 @@ jobs:
           +import 'package:lichess_mobile/src/widgets/move_class_badge.dart';
            import 'package:lichess_mobile/src/widgets/pgn.dart';
            import 'package:material_ui/material_ui.dart';
-           
+
           @@ -46,6 +48,10 @@ abstract class AnalysisBoardState<
              /// Whether the annotations should be shown on the board.
              bool get showAnnotations;
-           
+
           +  /// The classification (best, excellent, miss...) of the current move, shown on the board instead
           +  /// of the plain NAG annotation. `null` if there is none.
           +  MoveClass? get currentMoveClass => null;
           +
              /// Override this to hide the best move arrow in certain states, even if enabled in [analysisPrefs].
              bool get hideBestMoveArrow => false;
-           
+
           @@ -234,7 +240,10 @@ abstract class AnalysisBoardState<
                final boardPrefs = ref.watch(boardPreferencesProvider);
-           
+
                final currentNode = analysisState.currentNode;
           -    final annotation = showAnnotations ? makeAnnotation(currentNode.nags) : null;
           +    final moveClass = showAnnotations ? currentMoveClass : null;
@@ -411,12 +690,12 @@ jobs:
           +        ? makeAnnotation(currentNode.nags)
           +        : null;
                final sanMove = currentNode.sanMove;
-           
+
                final externalShapes = {..._bestMoveShapes(boardPrefs.pieceSet.assets), ...extraShapes.unlock};
           @@ -265,7 +274,22 @@ abstract class AnalysisBoardState<
                  );
                }
-           
+
           -    return BoardWidget(
           +    final badgeSquareSize = widget.boardSize / 8;
           +    final badgeSize = badgeSquareSize * 0.55;
@@ -487,7 +766,7 @@ jobs:
           @@ -50,6 +52,12 @@ class _GameAnalysisBoardState()
                  analysisState.isServerAnalysisEnabled &&
                  analysisPrefs.showAnnotations;
-           
+
           +  @override
           +  MoveClass? get currentMoveClass {
           +    final ViewNode? root = analysisState.root;
@@ -515,7 +794,7 @@ jobs:
            import 'package:lichess_mobile/src/widgets/game_summary_table.dart';
           +import 'package:lichess_mobile/src/widgets/move_class_summary.dart';
            import 'package:material_ui/material_ui.dart';
-           
+
            class const ServerAnalysisSummary({
           @@ -19,6 +21,9 @@ class const ServerAnalysisSummary({
              required final Future<void> Function() onRequestServerAnalysis,
@@ -801,12 +1080,12 @@ jobs:
           +import 'package:lichess_mobile/src/widgets/move_class.dart';
           +import 'package:lichess_mobile/src/widgets/move_class_badge.dart';
            import 'package:material_ui/material_ui.dart';
-           
+
            const kInlineMovePadding = EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0);
           @@ -147,6 +150,12 @@ class const DebouncedPgnTreeView({
              /// Whether to show NAG annotations like '!' and '??'.
              final bool shouldShowAnnotations = true,
-           
+
           +  /// Whether to classify the moves (best, excellent, mistake, miss...) from the evaluations found
           +  /// in the tree and show the classification next to each move.
           +  ///
@@ -815,11 +1094,11 @@ jobs:
           +
              /// Whether to show comments associated with the moves.
              final bool shouldShowComments = true,
-           
+
           @@ -170,6 +179,19 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
              /// When widget.livePath changes rapidly, we debounce the change to avoid rebuilding the whole tree on every received move.
              late UciPath? pathToLiveMove;
-           
+
           +  ViewNode? _classifiedRoot;
           +  IMap<UciPath, MoveClass>? _moveClasses;
           +
@@ -847,13 +1126,13 @@ jobs:
           @@ -283,6 +306,9 @@ typedef _PgnTreeViewParams = ({
              /// Whether to show NAG annotations like '!' and '??'.
              bool shouldShowAnnotations,
-           
+
           +  /// Classification of the moves, by path, if enabled.
           +  IMap<UciPath, MoveClass>? moveClasses,
           +
              /// Whether to show comments associated with the moves.
              bool shouldShowComments,
-           
+
           @@ -466,6 +492,7 @@ class _PgnTreeViewState() extends State<_PgnTreeView> {
                      oldWidget.params.shouldShowComputerAnalysis != widget.params.shouldShowComputerAnalysis ||
                      oldWidget.params.shouldShowComments != widget.params.shouldShowComments ||
@@ -884,7 +1163,7 @@ jobs:
           +        ? branch.nags?.firstOrNull
           +        : null;
                final ply = branch.position.ply;
-           
+
                final eval = params.shouldShowComputerAnalysis && canShowEval
           @@ -1229,14 +1261,27 @@ class const InlineMove({
                            children: [
@@ -958,6 +1237,8 @@ jobs:
           lib/src/widgets/move_class_summary.dart
           lib/src/widgets/move_class_badge.dart
           lib/src/widgets/pgn.dart
+          lib/src/model/engine/evaluation_mixin.dart
+          lib/src/model/analysis/analysis_controller.dart
           lib/src/view/analysis
 
       # The APK needs a signing key. This one is generated here, so the APK is signed with a key
@@ -976,7 +1257,10 @@ jobs:
 
       - name: Build the APK
         working-directory: src
-        run: flutter build apk --release
+        run: >
+          flutter build apk --release
+          --dart-define=LICHESS_HOST=lichess.org
+          --dart-define=LICHESS_WS_HOST=socket.lichess.org
 
       - name: Upload the APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
