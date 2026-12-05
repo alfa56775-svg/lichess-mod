@@ -64,14 +64,14 @@ jobs:
           index 0000000..78ef0e0
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
-          @@ -0,0 +1,459 @@
+          @@ -0,0 +1,460 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
           +import 'package:fast_immutable_collections/fast_immutable_collections.dart';
           +import 'package:lichess_mobile/src/model/common/chess.dart';
           +import 'package:lichess_mobile/src/model/common/eval.dart';
-          +// No Node import is needed; the analysis state supplies the root type.
+          +import 'package:lichess_mobile/src/common/tree.dart';
           +import 'package:lichess_mobile/src/model/common/uci.dart';
           +
           +/// The quality of a move, in the spirit of the "Game Review" of other chess sites.
