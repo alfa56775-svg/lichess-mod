@@ -64,14 +64,14 @@ jobs:
           index 0000000..78ef0e0
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
-          @@ -0,0 +1,458 @@
+          @@ -0,0 +1,459 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
           +import 'package:fast_immutable_collections/fast_immutable_collections.dart';
           +import 'package:lichess_mobile/src/model/common/chess.dart';
           +import 'package:lichess_mobile/src/model/common/eval.dart';
-          +import 'package:lichess_mobile/src/model/common/node.dart';
+          +// No Node import is needed; the analysis state supplies the root type.
           +import 'package:lichess_mobile/src/model/common/uci.dart';
           +
           +/// The quality of a move, in the spirit of the "Game Review" of other chess sites.
@@ -278,6 +278,7 @@ jobs:
           +  } else if (loss <= _kExcellentLoss) {
           +    result = MoveClass.excellent;
           +  } else if (loss <= _kGoodLoss) {
+          +    result = MoveClass.good;
           +  } else if (opponentLoss != null &&
           +      opponentLoss >= _kOpponentErrorLoss &&
           +      before >= 0.6 &&
@@ -285,7 +286,7 @@ jobs:
           +    result = MoveClass.miss;
           +  } else if (loss > _kMistakeLoss) {
           +    result = MoveClass.blunder;
-          +    result = MoveClass.good;
+          +    // The move loses more than the mistake threshold.
           +  } else if (loss > _kInaccuracyLoss) {
           +    result = MoveClass.mistake;
           +  } else {
@@ -770,7 +771,7 @@ jobs:
           +  @override
           +  MoveClass? get currentMoveClass {
           +    final root = analysisState.root;
-          +    return root == null ? null : classifyPath(root, analysisState.currentPath);
+          +    return classifyPath(root, analysisState.currentPath);
           +  }
           +
              @override
