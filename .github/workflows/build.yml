@@ -371,7 +371,7 @@ jobs:
           +  });
           +}
           diff --git a/lib/src/view/analysis/analysis_board.dart b/lib/src/view/analysis/analysis_board.dart
-          index d08bc01..e49ba9b 100644
+          index d08bc01..d49bacc 100644
           --- a/lib/src/view/analysis/analysis_board.dart
           +++ b/lib/src/view/analysis/analysis_board.dart
           @@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -394,29 +394,26 @@ jobs:
              /// Whether the annotations should be shown on the board.
              bool get showAnnotations;
            
-          +  /// Whether the move classification (best, excellent, miss...) should be shown on the board,
-          +  /// instead of the plain NAG annotation, when it can be computed from the evaluations.
-          +  bool get showMoveClasses => false;
+          +  /// The classification (best, excellent, miss...) of the current move, shown on the board instead
+          +  /// of the plain NAG annotation. `null` if there is none.
+          +  MoveClass? get currentMoveClass => null;
           +
              /// Override this to hide the best move arrow in certain states, even if enabled in [analysisPrefs].
              bool get hideBestMoveArrow => false;
            
-          @@ -234,7 +240,13 @@ abstract class AnalysisBoardState<
+          @@ -234,7 +240,10 @@ abstract class AnalysisBoardState<
                final boardPrefs = ref.watch(boardPreferencesProvider);
            
                final currentNode = analysisState.currentNode;
           -    final annotation = showAnnotations ? makeAnnotation(currentNode.nags) : null;
-          +    final analysisRoot = analysisState.analysisRoot;
-          +    final moveClass = showAnnotations && showMoveClasses && analysisRoot != null
-          +        ? classifyPath(analysisRoot, analysisState.currentPath)
-          +        : null;
+          +    final moveClass = showAnnotations ? currentMoveClass : null;
           +    final annotation = showAnnotations && moveClass == null
           +        ? makeAnnotation(currentNode.nags)
           +        : null;
                final sanMove = currentNode.sanMove;
            
                final externalShapes = {..._bestMoveShapes(boardPrefs.pieceSet.assets), ...extraShapes.unlock};
-          @@ -265,7 +277,22 @@ abstract class AnalysisBoardState<
+          @@ -265,7 +274,22 @@ abstract class AnalysisBoardState<
                  );
                }
            
@@ -440,7 +437,7 @@ jobs:
                  size: widget.boardSize,
                  orientation: analysisState.pov,
                  controller: ctrl,
-          @@ -283,5 +310,21 @@ abstract class AnalysisBoardState<
+          @@ -283,5 +307,21 @@ abstract class AnalysisBoardState<
                      ),
                  annotations: boardAnnotations,
                );
@@ -475,15 +472,27 @@ jobs:
                          blackUser: analysisState.archivedGame?.black.user,
                          acplChartParams: analysisState.acplChartData != null
           diff --git a/lib/src/view/analysis/game_analysis_board.dart b/lib/src/view/analysis/game_analysis_board.dart
-          index 7fe87ff..2019881 100644
+          index 7fe87ff..e87fea6 100644
           --- a/lib/src/view/analysis/game_analysis_board.dart
           +++ b/lib/src/view/analysis/game_analysis_board.dart
-          @@ -50,6 +50,9 @@ class _GameAnalysisBoardState()
+          @@ -4,6 +4,8 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+           import 'package:flutter_riverpod/flutter_riverpod.dart';
+           import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
+           import 'package:lichess_mobile/src/model/analysis/analysis_preferences.dart';
+          +import 'package:lichess_mobile/src/model/analysis/move_classification.dart';
+          +import 'package:lichess_mobile/src/model/common/node.dart';
+           import 'package:lichess_mobile/src/model/engine/position_evaluator.dart';
+           import 'package:lichess_mobile/src/model/settings/board_preferences.dart';
+           import 'package:lichess_mobile/src/view/analysis/analysis_board.dart';
+          @@ -50,6 +52,12 @@ class _GameAnalysisBoardState()
                  analysisState.isServerAnalysisEnabled &&
                  analysisPrefs.showAnnotations;
            
           +  @override
-          +  bool get showMoveClasses => true;
+          +  MoveClass? get currentMoveClass {
+          +    final ViewNode? root = analysisState.root;
+          +    return root == null ? null : classifyPath(root, analysisState.currentPath);
+          +  }
           +
              @override
              void onUserMove(Move move) => ref
@@ -774,7 +783,7 @@ jobs:
           +  }
           +}
           diff --git a/lib/src/widgets/pgn.dart b/lib/src/widgets/pgn.dart
-          index 2a0a303..37e5416 100644
+          index 2a0a303..7560138 100644
           --- a/lib/src/widgets/pgn.dart
           +++ b/lib/src/widgets/pgn.dart
           @@ -6,6 +6,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
@@ -857,7 +866,7 @@ jobs:
                final san = branch.sanMove.san.startsWith('P')
                    ? branch.sanMove.san.substring(1)
                    : branch.sanMove.san;
-          +    final moveClass = params.shouldShowAnnotations ? params.moveClasses?[path] : null;
+          +    final moveClass = params.shouldShowAnnotations ? params.moveClasses?.get(path) : null;
                final moveWithNag =
                    san +
           -        (branch.nags != null && params.shouldShowAnnotations
@@ -947,6 +956,7 @@ jobs:
           lib/src/model/analysis/move_classification.dart
           lib/src/widgets/move_class.dart
           lib/src/widgets/move_class_summary.dart
+          lib/src/widgets/move_class_badge.dart
           lib/src/widgets/pgn.dart
           lib/src/view/analysis
 
