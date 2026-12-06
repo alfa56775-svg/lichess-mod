@@ -81,10 +81,10 @@ jobs:
                _refreshCurrentNode(recomputeRootView: !isSameEvalString);
           diff --git a/lib/src/model/analysis/move_classification.dart b/lib/src/model/analysis/move_classification.dart
           new file mode 100644
-          index 0000000..160df71
+          index 0000000..249c184
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
-          @@ -0,0 +1,498 @@
+          @@ -0,0 +1,481 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
@@ -284,15 +284,10 @@ jobs:
           +
           +  final loss = isBest ? 0.0 : math.max(0.0, before - after);
           +
-          +  final double? opponentLoss = grandparent == null
+          +  // Expected points of the mover before the opponent's last move.
+          +  final double? beforeOpponentMove = grandparent == null
           +      ? null
-          +      : _opponentLoss(
-          +          useLocal,
-          +          reliable,
-          +          grandparent: grandparent,
-          +          parent: parent,
-          +          opponent: mover.opposite,
-          +        );
+          +      : _expectedPointsOf(grandparent, mover, useLocal: useLocal, reliable: reliable);
           +
           +  // The second best line, for the moves that are "the only good move".
           +  final double? secondBest = pvs.length >= 2 && pvs[1].moves.isNotEmpty
@@ -327,13 +322,14 @@ jobs:
           +    result = MoveClass.excellent;
           +  } else if (loss <= _kGoodLoss) {
           +    result = MoveClass.good;
+          +  } else if (beforeOpponentMove != null &&
+          +      before - beforeOpponentMove >= _kOpponentErrorLoss &&
+          +      after <= beforeOpponentMove + 0.03 &&
+          +      after >= beforeOpponentMove - 0.10) {
+          +    // The opponent has just erred and the move gave the whole advantage back: a missed chance.
+          +    result = MoveClass.miss;
           +  } else if (loss > _kMistakeLoss) {
           +    result = MoveClass.blunder;
-          +  } else if (opponentLoss != null &&
-          +      opponentLoss >= _kOpponentErrorLoss &&
-          +      before >= 0.6 &&
-          +      after < 0.7) {
-          +    result = MoveClass.miss;
           +  } else if (loss > _kInaccuracyLoss) {
           +    result = MoveClass.mistake;
           +  } else {
@@ -341,19 +337,6 @@ jobs:
           +  }
           +
           +  return result;
-          +}
-          +
-          +double? _opponentLoss(
-          +  bool useLocal,
-          +  bool reliable, {
-          +  required ViewNode grandparent,
-          +  required ViewNode parent,
-          +  required Side opponent,
-          +}) {
-          +  final b = _expectedPointsOf(grandparent, opponent, useLocal: useLocal, reliable: reliable);
-          +  final a = _expectedPointsOf(parent, opponent, useLocal: useLocal, reliable: reliable);
-          +  if (b == null || a == null) return null;
-          +  return math.max(0.0, b - a);
           +}
           +
           +/// The line, among [pvs], that starts with the move [uci].
@@ -635,7 +618,7 @@ jobs:
           +/// token is sent as is.
           +String signBearerToken(String token) => token;
           diff --git a/lib/src/model/engine/evaluation_mixin.dart b/lib/src/model/engine/evaluation_mixin.dart
-          index deb7ddc..a80e50b 100644
+          index deb7ddc..8ffcf36 100644
           --- a/lib/src/model/engine/evaluation_mixin.dart
           +++ b/lib/src/model/engine/evaluation_mixin.dart
           @@ -5,6 +5,7 @@ import 'package:deep_pick/deep_pick.dart';
@@ -655,22 +638,38 @@ jobs:
                  _engineEvalSubscription?.cancel();
                  _socketSubscription?.cancel();
                  // Letting go of the evaluator disposes it, which releases the engine; the grace window is
-          @@ -231,6 +234,7 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
-             @nonVirtual
+          @@ -193,6 +196,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+               // clear all saved evals since the number of eval lines has changed
+               positionTree.updateAll((node) => node.eval = null);
+               onCurrentPathEvalChanged(false);
+          +    _reviewAttempts.clear();
+          +    if (_reviewEnabled) startMainlineReview();
+
+               _evaluationPreferencesNotifier.setNumEvalLines(numEvalLines);
+
+          @@ -232,6 +237,13 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
              void requestEval({bool goDeeper = false}) {
                if (!state.requireValue.isEngineAvailable(evaluationPrefs)) return;
-          +    _lastEvalRequest = DateTime.now();
 
+          +    if (_reviewTimer != null) {
+          +      // The background review is running: it evaluates the current position first, so a search of
+          +      // its own would only slow it down.
+          +      _reviewPriority = state.requireValue.currentPath;
+          +      return;
+          +    }
+          +
                final delayLocalEngine =
                    state.requireValue.alwaysRequestCloudEval &&
-          @@ -406,4 +410,127 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+                   evaluationPrefs.engineSearchTime != kMaxEngineSearchTime;
+          @@ -406,4 +418,143 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                  }
                });
              }
           +
           +  Timer? _reviewTimer;
           +  StreamSubscription<EvalResult>? _reviewSubscription;
-          +  DateTime _lastEvalRequest = DateTime.fromMillisecondsSinceEpoch(0);
+          +  UciPath? _reviewPriority;
+          +  bool _reviewEnabled = false;
           +  DateTime? _reviewStartedAt;
           +  bool _reviewBusy = false;
           +  final Map<UciPath, int> _reviewAttempts = {};
@@ -686,6 +685,7 @@ jobs:
           +  ///
           +  /// The review pauses while the user asks for evaluations of their own.
           +  void startMainlineReview() {
+          +    _reviewEnabled = true;
           +    _reviewTimer?.cancel();
           +    _reviewTimer = Timer.periodic(const Duration(milliseconds: 100), (_) => _reviewTick());
           +  }
@@ -725,14 +725,28 @@ jobs:
           +
           +    final evaluatorState = ref.read(positionEvaluatorProvider(curState.evaluationContext));
           +    if (evaluatorState.isComputing) return;
-          +    // The user is asking for evaluations of their own.
-          +    if (DateTime.now().difference(_lastEvalRequest) < const Duration(seconds: 2)) return;
+          +
+          +    Node? target;
+          +    UciPath? targetPath;
+          +
+          +    // The position the user is looking at comes first.
+          +    final priority = _reviewPriority;
+          +    if (priority != null) {
+          +      final priorityNode = positionTree.nodeAtOrNull(priority);
+          +      if (priorityNode != null &&
+          +          !priorityNode.position.isGameOver &&
+          +          (_reviewAttempts[priority] ?? 0) < 3 &&
+          +          _needsReview(priorityNode)) {
+          +        target = priorityNode;
+          +        targetPath = priority;
+          +      } else {
+          +        _reviewPriority = null;
+          +      }
+          +    }
           +
           +    Node node = positionTree;
           +    var path = UciPath.empty;
-          +    Node? target;
-          +    UciPath? targetPath;
-          +    var next = true;
+          +    var next = target == null;
           +    while (next) {
           +      if (!node.position.isGameOver &&
           +          (_reviewAttempts[path] ?? 0) < 3 &&
@@ -791,6 +805,112 @@ jobs:
           +        );
           +  }
            }
+          diff --git a/lib/src/model/game/game_repository.dart b/lib/src/model/game/game_repository.dart
+          index 0686830..77c4131 100644
+          --- a/lib/src/model/game/game_repository.dart
+          +++ b/lib/src/model/game/game_repository.dart
+          @@ -33,11 +33,10 @@ class const GameRepository(
+                     queryParameters: {
+                       'clocks': '1',
+                       'accuracy': '1',
+          -            if (withBookmarked) 'withBookmarked': '1',
+                     },
+                   ),
+                   headers: {'Accept': 'application/json'},
+          -        mapper: (json) => ExportedGame.fromServerJson(json, withBookmarked: withBookmarked),
+          +        mapper: (json) => ExportedGame.fromServerJson(json),
+                 );
+               } on ServerException {
+                 rethrow;
+          @@ -82,11 +81,10 @@ class const GameRepository(
+                           'perfType': filter.perfs.map((perf) => perf.name).join(','),
+                         if (filter.side != null) 'color': filter.side!.name,
+                         if (filter.opponent != null) 'vs': filter.opponent!.id.value,
+          -              if (withBookmarked) 'withBookmarked': 'true',
+                       },
+                     ),
+                     headers: {'Accept': 'application/x-ndjson'},
+          -          mapper: (json) => LightExportedGame.fromServerJson(json, withBookmarked: withBookmarked),
+          +          mapper: (json) => LightExportedGame.fromServerJson(json),
+                   )
+                   .then(
+                     (value) => value
+          diff --git a/lib/src/model/user/user_repository.dart b/lib/src/model/user/user_repository.dart
+          index 5797d59..be2cfe9 100644
+          --- a/lib/src/model/user/user_repository.dart
+          +++ b/lib/src/model/user/user_repository.dart
+          @@ -32,7 +32,44 @@ typedef UserScreenData = ({
+           });
+
+           class UserRepository(final LichessClient client, final Aggregator aggregator) {
+          -  Future<UserScreenData> getUserScreenData(UserId id) {
+          +  Future<UserScreenData> getUserScreenData(UserId id) async {
+          +    try {
+          +      return await _getMobileUserScreenData(id);
+          +    } on ServerException {
+          +      // The mobile endpoint is reserved to the official app: build the screen from the public API.
+          +      return _getPublicUserScreenData(id);
+          +    }
+          +  }
+          +
+          +  Future<UserScreenData> _getPublicUserScreenData(UserId id) async {
+          +    final user = await getUser(id);
+          +    final games = await aggregator.readNdJsonList(
+          +      Uri(
+          +        path: '/api/games/user/$id',
+          +        queryParameters: {
+          +          'max': '10',
+          +          'moves': 'false',
+          +          'lastFen': 'true',
+          +          'accuracy': 'true',
+          +          'opening': 'true',
+          +        },
+          +      ),
+          +      headers: {'Accept': 'application/x-ndjson'},
+          +      mapper: (json) => LightExportedGame.fromServerJson(json),
+          +    );
+          +    return (
+          +      user: user,
+          +      activity: const IListConst<UserActivity>([]),
+          +      recentGames: games
+          +          .map((e) => (game: e, pov: e.white.user?.id == id ? Side.white : Side.black))
+          +          .toIList(),
+          +      isOnline: null,
+          +      isPlayingLive: null,
+          +      crosstable: null,
+          +    );
+          +  }
+          +
+          +  Future<UserScreenData> _getMobileUserScreenData(UserId id) {
+               return client.readJson(
+                 Uri(path: '/api/mobile/profile/$id'),
+                 mapper: (json) {
+          diff --git a/lib/src/network/http.dart b/lib/src/network/http.dart
+          index 808d788..8ed3e4a 100644
+          --- a/lib/src/network/http.dart
+          +++ b/lib/src/network/http.dart
+          @@ -512,7 +512,20 @@ class LichessClient(final Client _inner, final Ref _ref) implements Client {
+             Future<StreamedResponse> send(BaseRequest request) async {
+               final authUser = _ref.read(authControllerProvider);
+
+          -    if (authUser != null && !request.headers.containsKey('Authorization')) {
+          +    // The public endpoints are called without the token: the token of a self-built app has fewer
+          +    // scopes than the official one, and the server can refuse a request that carries it.
+          +    final path = request.url.path;
+          +    final isPublicEndpoint =
+          +        request.url.host == _lichessMainHost &&
+          +        (path.startsWith('/game/export/') ||
+          +            path.startsWith('/api/games/user/') ||
+          +            path.startsWith('/api/games/export/_ids') ||
+          +            path.startsWith('/api/user/') ||
+          +            path.startsWith('/api/mobile/profile/') ||
+          +            path == '/api/mobile/home' ||
+          +            path == '/api/mobile/watch');
+          +
+          +    if (authUser != null && !isPublicEndpoint && !request.headers.containsKey('Authorization')) {
+                 final bearer = signBearerToken(authUser.token);
+                 request.headers['Authorization'] = 'Bearer $bearer';
+               }
           diff --git a/lib/src/view/analysis/analysis_board.dart b/lib/src/view/analysis/analysis_board.dart
           index d08bc01..d49bacc 100644
           --- a/lib/src/view/analysis/analysis_board.dart
