@@ -618,7 +618,7 @@ jobs:
           +/// token is sent as is.
           +String signBearerToken(String token) => token;
           diff --git a/lib/src/model/engine/evaluation_mixin.dart b/lib/src/model/engine/evaluation_mixin.dart
-          index deb7ddc..8ffcf36 100644
+          index deb7ddc..7e44ec8 100644
           --- a/lib/src/model/engine/evaluation_mixin.dart
           +++ b/lib/src/model/engine/evaluation_mixin.dart
           @@ -5,6 +5,7 @@ import 'package:deep_pick/deep_pick.dart';
@@ -629,7 +629,15 @@ jobs:
            import 'package:lichess_mobile/src/model/common/chess.dart';
            import 'package:lichess_mobile/src/model/common/eval.dart';
            import 'package:lichess_mobile/src/model/common/node.dart';
-          @@ -134,6 +135,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -110,6 +111,7 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+                 ref.read(engineEvaluationPreferencesProvider.notifier);
+
+             final _evalRequestDebounce = Debouncer(kRequestEvalDebounceDelay);
+          +  UciPath? _reviewCurrentPath;
+             final _localEngineAfterDelayDebounce = Debouncer(kLocalEngineAfterCloudEvalDelay);
+
+             StreamSubscription<SocketEvent>? _socketSubscription;
+          @@ -134,6 +136,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                ref.onDispose(() {
                  _evalRequestDebounce.cancel();
                  _localEngineAfterDelayDebounce.cancel();
@@ -638,7 +646,7 @@ jobs:
                  _engineEvalSubscription?.cancel();
                  _socketSubscription?.cancel();
                  // Letting go of the evaluator disposes it, which releases the engine; the grace window is
-          @@ -193,6 +196,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -193,6 +197,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                // clear all saved evals since the number of eval lines has changed
                positionTree.updateAll((node) => node.eval = null);
                onCurrentPathEvalChanged(false);
@@ -647,47 +655,54 @@ jobs:
 
                _evaluationPreferencesNotifier.setNumEvalLines(numEvalLines);
 
-          @@ -232,6 +237,13 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -232,6 +238,12 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
              void requestEval({bool goDeeper = false}) {
                if (!state.requireValue.isEngineAvailable(evaluationPrefs)) return;
 
-          +    if (_reviewTimer != null) {
-          +      // The background review is running: it evaluates the current position first, so a search of
-          +      // its own would only slow it down.
-          +      _reviewPriority = state.requireValue.currentPath;
+          +    if (_reviewEnabled && !goDeeper) {
+          +      // The review owns the engine: the position the user is looking at is searched right away.
+          +      _startFocusSearch();
           +      return;
           +    }
           +
                final delayLocalEngine =
                    state.requireValue.alwaysRequestCloudEval &&
                    evaluationPrefs.engineSearchTime != kMaxEngineSearchTime;
-          @@ -406,4 +418,143 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -406,4 +418,194 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                  }
                });
              }
           +
           +  Timer? _reviewTimer;
           +  StreamSubscription<EvalResult>? _reviewSubscription;
-          +  UciPath? _reviewPriority;
-          +  bool _reviewEnabled = false;
           +  DateTime? _reviewStartedAt;
           +  bool _reviewBusy = false;
+          +  UciPath? _reviewPriority;
+          +  bool _reviewEnabled = false;
           +  final Map<UciPath, int> _reviewAttempts = {};
           +
           +  /// How long the engine searches each position of the review.
           +  static const _reviewSearchTime = Duration(milliseconds: 700);
           +
-          +  /// Called when the background review has stored new evaluations in the tree.
+          +  /// How long the engine searches the position the user is looking at.
+          +  ///
+          +  /// Its evaluation is shown right away, then updated after about a second, then when the search
+          +  /// is over, and it is not touched any more.
+          +  static const _focusSearchTime = Duration(seconds: 5);
+          +  static const _focusCheckpoint = Duration(seconds: 1);
+          +
+          +  /// Called when evaluations have been stored in the tree by the background review.
           +  void onMainlineReviewProgress() {}
           +
           +  /// Starts evaluating every move of the mainline in the background, one position at a time, so
           +  /// that all the moves can be classified without the user having to stop on each of them.
           +  ///
-          +  /// The review pauses while the user asks for evaluations of their own.
+          +  /// From then on the position the user is looking at is evaluated first and without any delay.
           +  void startMainlineReview() {
           +    _reviewEnabled = true;
           +    _reviewTimer?.cancel();
           +    _reviewTimer = Timer.periodic(const Duration(milliseconds: 100), (_) => _reviewTick());
+          +    _startFocusSearch();
           +  }
           +
           +  bool _needsReview(Node node) {
@@ -708,6 +723,29 @@ jobs:
           +    if (ref.mounted) onMainlineReviewProgress();
           +  }
           +
+          +  void _storeReviewEval(UciPath path, ClientEval eval) {
+          +    if (!ref.mounted) return;
+          +    positionTree.updateAt(path, (n) {
+          +      final nodeEval = n.eval;
+          +      if (nodeEval is LocalEval && eval is LocalEval && nodeEval.isBetter(eval)) return;
+          +      n.eval = eval;
+          +    });
+          +  }
+          +
+          +  /// Searches the position the user is looking at, without any delay.
+          +  void _startFocusSearch() {
+          +    if (!ref.mounted || !state.hasValue) return;
+          +    final curState = state.requireValue;
+          +    if (!curState.isEngineAvailable(evaluationPrefs)) return;
+          +    final path = curState.currentPath;
+          +    final node = positionTree.nodeAtOrNull(path);
+          +    if (node == null || node.position.isGameOver) return;
+          +    // Its parent is needed to classify the move: it comes next.
+          +    _reviewPriority = path.isEmpty ? null : path.penultimate;
+          +    if (_reviewBusy && _reviewCurrentPath == path) return;
+          +    _startReviewWork(path, focus: true);
+          +  }
+          +
           +  void _reviewTick() {
           +    if (!ref.mounted || !state.hasValue) return;
           +    final curState = state.requireValue;
@@ -717,7 +755,7 @@ jobs:
           +      // Safety net in case the end of the search was not signaled.
           +      final startedAt = _reviewStartedAt;
           +      if (startedAt != null &&
-          +          DateTime.now().difference(startedAt) > _reviewSearchTime + const Duration(seconds: 4)) {
+          +          DateTime.now().difference(startedAt) > _focusSearchTime + const Duration(seconds: 4)) {
           +        _finishReviewWork();
           +      }
           +      return;
@@ -729,7 +767,7 @@ jobs:
           +    Node? target;
           +    UciPath? targetPath;
           +
-          +    // The position the user is looking at comes first.
+          +    // The parent of the position the user is looking at comes first.
           +    final priority = _reviewPriority;
           +    if (priority != null) {
           +      final priorityNode = positionTree.nodeAtOrNull(priority);
@@ -765,22 +803,20 @@ jobs:
           +      }
           +    }
           +
-          +    if (target == null || targetPath == null) {
-          +      // The review is over: bring the engine back on the current position.
-          +      _reviewTimer?.cancel();
-          +      _reviewTimer = null;
-          +      onMainlineReviewProgress();
-          +      requestEval();
-          +      return;
-          +    }
+          +    if (target == null || targetPath == null) return;
           +
           +    _reviewAttempts[targetPath] = (_reviewAttempts[targetPath] ?? 0) + 1;
+          +    _startReviewWork(targetPath, focus: false);
+          +  }
+          +
+          +  void _startReviewWork(UciPath targetPath, {required bool focus}) {
+          +    final curState = state.requireValue;
           +    final work = EvalWork(
           +      id: curState.evaluationContext.id,
           +      variant: curState.evaluationContext.variant,
           +      threads: budget.analysisThreads(evaluationPrefs.numEngineCores),
           +      path: targetPath,
-          +      searchTime: _reviewSearchTime,
+          +      searchTime: focus ? _focusSearchTime : _reviewSearchTime,
           +      multiPv: evaluationPrefs.numEvalLines < 2 ? 2 : evaluationPrefs.numEvalLines,
           +      threatMode: false,
           +      initialPosition: curState.evaluationContext.initialPosition,
@@ -788,20 +824,42 @@ jobs:
           +    );
           +
           +    _reviewBusy = true;
+          +    _reviewCurrentPath = targetPath;
           +    _reviewStartedAt = DateTime.now();
+          +    final startedAt = _reviewStartedAt!;
+          +    ClientEval? latest;
+          +    var storedFirst = false;
+          +    var storedCheckpoint = false;
+          +
           +    _reviewSubscription?.cancel();
           +    _reviewSubscription = _evaluator
           +        .evaluate(work)
           +        .listen(
           +          (event) {
           +            final (evalWork, eval) = event;
-          +            positionTree.updateAt(evalWork.path!, (n) {
-          +              final nodeEval = n.eval;
-          +              if (nodeEval is LocalEval && nodeEval.isBetter(eval)) return;
-          +              n.eval = eval;
-          +            });
+          +            latest = eval;
+          +            if (!focus) {
+          +              _storeReviewEval(evalWork.path!, eval);
+          +              return;
+          +            }
+          +            // The position the user is looking at: stored at the very first answer, then after
+          +            // about a second, then at the end of the search (see onDone).
+          +            if (!storedFirst) {
+          +              storedFirst = true;
+          +              _storeReviewEval(evalWork.path!, eval);
+          +              onMainlineReviewProgress();
+          +            } else if (!storedCheckpoint &&
+          +                DateTime.now().difference(startedAt) >= _focusCheckpoint) {
+          +              storedCheckpoint = true;
+          +              _storeReviewEval(evalWork.path!, eval);
+          +              onMainlineReviewProgress();
+          +            }
           +          },
-          +          onDone: _finishReviewWork,
+          +          onDone: () {
+          +            final last = latest;
+          +            if (focus && last != null) _storeReviewEval(targetPath, last);
+          +            _finishReviewWork();
+          +          },
           +        );
           +  }
            }
@@ -911,6 +969,36 @@ jobs:
                  final bearer = signBearerToken(authUser.token);
                  request.headers['Authorization'] = 'Bearer $bearer';
                }
+          diff --git a/lib/src/service/server_analysis_service.dart b/lib/src/service/server_analysis_service.dart
+          index d9f27c5..9da2d3b 100644
+          --- a/lib/src/service/server_analysis_service.dart
+          +++ b/lib/src/service/server_analysis_service.dart
+          @@ -16,7 +16,9 @@ import 'package:lichess_mobile/src/model/game/game_repository.dart';
+           import 'package:lichess_mobile/src/model/game/game_socket_events.dart';
+           import 'package:lichess_mobile/src/network/http.dart';
+           import 'package:lichess_mobile/src/network/socket.dart';
+          +import 'package:lichess_mobile/src/constants.dart';
+           import 'package:logging/logging.dart';
+          +import 'package:url_launcher/url_launcher.dart';
+
+           part 'server_analysis_service.freezed.dart';
+
+          @@ -163,7 +165,14 @@ class ServerAnalysisService(final Ref ref) {
+                       case ServerAnalysisRequestError.unknown:
+                         _logger.severe('ServerException requesting server analysis', e, st);
+                         _cancelAnalysis();
+          -              rethrow;
+          +              // The server only accepts this request from the official app (reserved OAuth scope):
+          +              // open the game on the website, where the analysis can be requested.
+          +              await launchUrl(Uri.https(kLichessHost, '/$gameId'), mode: .externalApplication);
+          +              throw ServerAnalysisRequestException(
+          +                ServerAnalysisRequestError.unknown,
+          +                'Request the computer analysis on the lichess.org page that just opened, then open '
+          +                'the game here again.',
+          +              );
+                     }
+                   } catch (e, st) {
+                     _logger.severe('Error requesting server analysis', e, st);
           diff --git a/lib/src/view/analysis/analysis_board.dart b/lib/src/view/analysis/analysis_board.dart
           index d08bc01..d49bacc 100644
           --- a/lib/src/view/analysis/analysis_board.dart
