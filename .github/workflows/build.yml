@@ -2132,10 +2132,10 @@ jobs:
                        ),
           diff --git a/lib/src/view/kashf/depthline_review.dart b/lib/src/view/kashf/depthline_review.dart
           new file mode 100644
-          index 0000000..58ef71d
+          index 0000000..3b49ae1
           --- /dev/null
           +++ b/lib/src/view/kashf/depthline_review.dart
-          @@ -0,0 +1,317 @@
+          @@ -0,0 +1,318 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
@@ -2246,6 +2246,7 @@ jobs:
           +  Widget build(BuildContext context) {
           +    final textTheme = TextTheme.of(context);
           +    final colors = ColorScheme.of(context);
+          +    final value = accuracy;
           +    return Card(
           +      color: isUser ? colors.primaryContainer : null,
           +      child: Padding(
@@ -2255,7 +2256,7 @@ jobs:
           +            Text(name, maxLines: 1, overflow: .ellipsis, style: textTheme.bodyMedium),
           +            const SizedBox(height: 4),
           +            Text(
-          +              accuracy == null ? '—' : '${accuracy.toStringAsFixed(1)}%',
+          +              value == null ? '—' : '${value.toStringAsFixed(1)}%',
           +              style: textTheme.headlineSmall?.copyWith(fontWeight: .bold),
           +            ),
           +            Text('Accuracy', style: textTheme.bodySmall),
