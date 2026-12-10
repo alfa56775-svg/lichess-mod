@@ -1,10 +1,10 @@
-name: Build Lichess with move classification
+name: Build DepthLine APK
 
 # Builds Lichess mobile (official source, tag below) with an added "Game Review"-style move
 # classification: Brilliant / Great / Best / Excellent / Good / Book / Inaccuracy / Mistake / Miss /
 # Blunder, shown in the move list, on the board, and as a per-player summary.
 #
-# Usage: Actions tab -> "Build Lichess with move classification" -> Run workflow.
+# Usage: Actions tab -> "Build DepthLine APK" -> Run workflow.
 # The APK is attached to the finished run (Artifacts section at the bottom of the run page).
 
 on:
@@ -31,9 +31,436 @@ jobs:
           cd src
           git checkout "$TAG" || git checkout "${TAG#v}"
 
-      - name: Write the move classification patch
+      - name: Write the DepthLine patch
         run: |
           cat > mod.patch <<'PATCH_EOF'
+          diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+          index 446e925..bb2a662 100644
+          --- a/android/app/build.gradle.kts
+          +++ b/android/app/build.gradle.kts
+          @@ -36,7 +36,7 @@ android {
+               defaultConfig {
+                   // Flag required by flutter_local_notifications package
+                   multiDexEnabled = true
+          -        applicationId = "org.lichess.mobileV2"
+          +        applicationId = "app.depthline.chess"
+                   minSdk = 26
+                   targetSdk = flutter.targetSdkVersion
+                   versionCode = flutter.versionCode
+          diff --git a/android/app/google-services.json b/android/app/google-services.json
+          index 0148276..e927c34 100644
+          --- a/android/app/google-services.json
+          +++ b/android/app/google-services.json
+          @@ -40,6 +40,42 @@
+                     ]
+                   }
+                 }
+          +    },
+          +    {
+          +      "client_info": {
+          +        "mobilesdk_app_id": "1:974101866555:android:91f3475b526b436bb8541e",
+          +        "android_client_info": {
+          +          "package_name": "app.depthline.chess"
+          +        }
+          +      },
+          +      "oauth_client": [
+          +        {
+          +          "client_id": "974101866555-om4jq3npgepplk0fihrldnhuso1gm7k0.apps.googleusercontent.com",
+          +          "client_type": 3
+          +        }
+          +      ],
+          +      "api_key": [
+          +        {
+          +          "current_key": "AIzaSyDQI6NZ5CM8xpuq9jfM0-D4Tq6fYfsaSh0"
+          +        }
+          +      ],
+          +      "services": {
+          +        "appinvite_service": {
+          +          "other_platform_oauth_client": [
+          +            {
+          +              "client_id": "974101866555-om4jq3npgepplk0fihrldnhuso1gm7k0.apps.googleusercontent.com",
+          +              "client_type": 3
+          +            },
+          +            {
+          +              "client_id": "974101866555-8ag66ua0p0pn1ab7u982i58a9iubhbod.apps.googleusercontent.com",
+          +              "client_type": 2,
+          +              "ios_info": {
+          +                "bundle_id": "org.lichess.mobileV2"
+          +              }
+          +            }
+          +          ]
+          +        }
+          +      }
+               }
+             ],
+             "configuration_version": "1"
+          diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+          index 1274c7e..108fba4 100644
+          --- a/android/app/src/main/AndroidManifest.xml
+          +++ b/android/app/src/main/AndroidManifest.xml
+          @@ -8,7 +8,7 @@
+                   android:largeScreens="true"
+                   android:xlargeScreens="true"/>
+               <application
+          -        android:label="Lichess"
+          +        android:label="DepthLine"
+                   android:name="${applicationName}"
+                   android:icon="@mipmap/ic_launcher"
+                   android:roundIcon="@mipmap/ic_launcher_round"
+          @@ -26,6 +26,9 @@
+                   <meta-data
+                       android:name="firebase_analytics_collection_enabled"
+                       android:value="false" />
+          +        <meta-data
+          +            android:name="firebase_crashlytics_collection_enabled"
+          +            android:value="false" />
+
+                   <activity
+                       android:name=".MainActivity"
+          diff --git a/android/app/src/main/res/drawable-anydpi/ic_launcher_foreground.xml b/android/app/src/main/res/drawable-anydpi/ic_launcher_foreground.xml
+          index b7d61df..974c610 100644
+          --- a/android/app/src/main/res/drawable-anydpi/ic_launcher_foreground.xml
+          +++ b/android/app/src/main/res/drawable-anydpi/ic_launcher_foreground.xml
+          @@ -1,17 +1,26 @@
+           <vector xmlns:android="http://schemas.android.com/apk/res/android"
+               android:width="108dp"
+               android:height="108dp"
+          -    android:viewportWidth="50"
+          -    android:viewportHeight="50">
+          -  <group android:scaleX="0.42777777"
+          -      android:scaleY="0.42777777"
+          -      android:translateX="14.305555"
+          -      android:translateY="14.305555">
+          +    android:viewportWidth="108"
+          +    android:viewportHeight="108">
+          +  <path
+          +      android:fillColor="#F2E9D8"
+          +      android:pathData="M26,50a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z"/>
+          +  <group>
+          +    <clip-path android:pathData="M26,50a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z"/>
+               <path
+          -        android:strokeWidth="1"
+          -        android:pathData="M38.956,0.5c-3.53,0.418 -6.452,0.902 -9.286,2.984C5.534,1.786 -0.692,18.533 0.68,29.364 3.493,50.214 31.918,55.785 41.329,41.7c-7.444,7.696 -19.276,8.752 -28.323,3.084C3.959,39.116 -0.506,27.392 4.683,17.567 9.873,7.742 18.996,4.535 29.03,6.405c2.43,-1.418 5.225,-3.22 7.655,-3.187l-1.694,4.86 12.752,21.37c-0.439,5.654 -5.459,6.112 -5.459,6.112 -0.574,-1.47 -1.634,-2.942 -4.842,-6.036 -3.207,-3.094 -17.465,-10.177 -15.788,-16.207 -2.001,6.967 10.311,14.152 14.04,17.663 3.73,3.51 5.426,6.04 5.795,6.756 0,0 9.392,-2.504 7.838,-8.927L37.4,7.171z"
+          -        android:strokeLineJoin="round"
+          -        android:fillColor="#ffffff"
+          -        android:strokeColor="#ffffff"/>
+          +        android:fillColor="#2FA39A"
+          +        android:pathData="M38,26h12v12h-12z M62,26h12v12h-12z M26,38h12v12h-12z M50,38h12v12h-12z M38,50h12v12h-12z M62,50h12v12h-12z M26,62h12v12h-12z M50,62h12v12h-12z"/>
+             </group>
+          +  <path
+          +      android:fillColor="#00000000"
+          +      android:strokeColor="#F5B942"
+          +      android:strokeWidth="5"
+          +      android:pathData="M26,50a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z"/>
+          +  <path
+          +      android:fillColor="#00000000"
+          +      android:strokeColor="#F5B942"
+          +      android:strokeWidth="8"
+          +      android:strokeLineCap="round"
+          +      android:pathData="M68,68L86,86"/>
+           </vector>
+          diff --git a/android/app/src/main/res/drawable-anydpi/ic_splash.xml b/android/app/src/main/res/drawable-anydpi/ic_splash.xml
+          index 1f4e957..33d476d 100644
+          --- a/android/app/src/main/res/drawable-anydpi/ic_splash.xml
+          +++ b/android/app/src/main/res/drawable-anydpi/ic_splash.xml
+          @@ -1,12 +1,17 @@
+           <vector xmlns:android="http://schemas.android.com/apk/res/android"
+          -  android:width="108dp"
+          -  android:height="108dp"
+          -  android:viewportWidth="108"
+          -  android:viewportHeight="108">
+          +    android:width="108dp"
+          +    android:height="108dp"
+          +    android:viewportWidth="108"
+          +    android:viewportHeight="108">
+             <path
+          -    android:strokeWidth="1"
+          -    android:pathData="M68.59,27C64.78,27.45 61.62,27.98 58.55,30.23C32.44,28.39 25.71,46.51 27.19,58.23C30.24,80.79 60.98,86.82 71.16,71.58C63.11,79.9 50.31,81.05 40.53,74.91C30.74,68.78 25.91,56.1 31.52,45.47C37.14,34.84 47,31.37 57.86,33.39C60.49,31.85 63.51,29.91 66.14,29.94L64.31,35.2L78.1,58.32C77.62,64.44 72.19,64.93 72.19,64.93C71.57,63.34 70.43,61.75 66.96,58.4C63.49,55.06 48.07,47.39 49.88,40.87C47.72,48.41 61.03,56.18 65.07,59.98C69.1,63.78 70.94,66.51 71.33,67.29C71.33,67.29 81.49,64.58 79.81,57.63L66.91,34.22L68.59,27Z"
+          -    android:strokeLineJoin="round"
+          -    android:fillColor="@color/ic_splash"
+          -    android:strokeColor="@color/ic_splash"/>
+          +      android:fillColor="#00000000"
+          +      android:strokeColor="@color/ic_splash"
+          +      android:strokeWidth="5"
+          +      android:pathData="M26,50a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z"/>
+          +  <path
+          +      android:fillColor="#00000000"
+          +      android:strokeColor="@color/ic_splash"
+          +      android:strokeWidth="8"
+          +      android:strokeLineCap="round"
+          +      android:pathData="M68,68L86,86"/>
+           </vector>
+          diff --git a/android/app/src/main/res/drawable/animated_logo.xml b/android/app/src/main/res/drawable/animated_logo.xml
+          index 9396983..33d476d 100644
+          --- a/android/app/src/main/res/drawable/animated_logo.xml
+          +++ b/android/app/src/main/res/drawable/animated_logo.xml
+          @@ -1,111 +1,17 @@
+          -<animated-vector
+          -    xmlns:android="http://schemas.android.com/apk/res/android"
+          -    xmlns:aapt="http://schemas.android.com/aapt">
+          -    <aapt:attr name="android:drawable">
+          -        <vector
+          -            android:name="animated_logo"
+          -            android:width="100dp"
+          -            android:height="100dp"
+          -            android:viewportWidth="100"
+          -            android:viewportHeight="100">
+          -            
+          -            <group 
+          -                android:name="group_1"
+          -                android:translateX="20"
+          -                android:translateY="17">
+          -                
+          -                <clip-path
+          -                    android:name="clip"
+          -                    android:pathData="M 45.507 2.778 C 41.584 3.242 38.338 3.78 35.189 6.093 C 8.371 4.207 1.453 22.814 2.978 34.849 C 6.103 58.016 37.687 64.206 48.143 48.556 C 39.872 57.107 26.726 58.28 16.673 51.982 C 6.621 45.684 1.66 32.658 7.426 21.741 C 13.192 10.824 23.329 7.261 34.478 9.339 C 37.178 7.763 40.283 5.761 42.983 5.798 L 41.101 11.198 L 55.27 34.942 C 54.782 41.224 49.204 41.733 49.204 41.733 C 48.567 40.1 47.389 38.464 43.824 35.027 C 40.261 31.589 24.419 23.719 26.282 17.019 C 24.059 24.76 37.739 32.743 41.882 36.644 C 46.027 40.544 47.911 43.356 48.321 44.151 C 48.321 44.151 58.757 41.369 57.03 34.232 L 43.778 10.19 Z"/>
+          -                
+          -                <path
+          -                    android:name="path_1_grey"
+          -                    android:pathData="M 26.422 16.267 C 24.996 25.64 36.359 30.378 42.578 35.833 C 45.911 38.758 47.48 40.769 48.893 44.644"
+          -                    android:strokeColor="@color/ic_splash_grey"
+          -                    android:strokeWidth="4.198888888888889"
+          -                    android:trimPathEnd="1"/>
+          -                <path
+          -                    android:name="path_2_grey"
+          -                    android:pathData="M 50.211 42.578 C 53.341 41.241 57.61 36.487 56.257 34.108 C 53.756 29.711 46.387 17.786 43.046 12.186 C 42.577 11.399 42.776 10.147 43.704 8.519 C 45.213 5.874 45.878 2.266 45.878 2.266"
+          -                    android:strokeColor="@color/ic_splash_grey"
+          -                    android:strokeWidth="4.618888888888889"
+          -                    android:trimPathEnd="1"/>
+          -                <path
+          -                    android:name="path_3_grey"
+          -                    android:pathData="M 43.833 4.642 C 43.833 4.642 39.449 5.36 36.903 7.124 C 36.237 7.587 33.908 8.011 32.574 7.834 C 12.974 5.229 -0.326 23.479 4.541 38.212 C 9.404 52.946 29.586 66.39 48.697 47.841"
+          -                    android:strokeColor="@color/ic_splash_grey"
+          -                    android:strokeWidth="5.03888888888889"
+          -                    android:trimPathEnd="1"/>
+          -                <path
+          -                    android:name="path_1"
+          -                    android:pathData="M 26.422 16.267 C 24.996 25.64 36.359 30.378 42.578 35.833 C 45.911 38.758 47.48 40.769 48.893 44.644"
+          -                    android:strokeColor="@color/ic_splash"
+          -                    android:strokeWidth="4.198888888888889"/>
+          -                <path
+          -                    android:name="path_2"
+          -                    android:pathData="M 50.211 42.578 C 53.341 41.241 57.61 36.487 56.257 34.108 C 53.756 29.711 46.387 17.786 43.046 12.186 C 42.577 11.399 42.776 10.147 43.704 8.519 C 45.213 5.874 45.878 2.266 45.878 2.266"
+          -                    android:strokeColor="@color/ic_splash"
+          -                    android:strokeWidth="4.618888888888889"/>
+          -                <path
+          -                    android:name="path_3"
+          -                    android:pathData="M 43.833 4.642 C 43.833 4.642 39.449 5.36 36.903 7.124 C 36.237 7.587 33.908 8.011 32.574 7.834 C 12.974 5.229 -0.326 23.479 4.541 38.212 C 9.404 52.946 29.586 66.39 48.697 47.841"
+          -                    android:strokeColor="@color/ic_splash"
+          -                    android:strokeWidth="5.03888888888889"/>
+          -            </group>
+          -        </vector>
+          -    </aapt:attr>
+          -    <target android:name="path_1">
+          -        <aapt:attr name="android:animation">
+          -            <objectAnimator
+          -                android:propertyName="trimPathEnd"
+          -                android:startOffset="100"
+          -                android:duration="250"
+          -                android:valueFrom="0"
+          -                android:valueTo="1"
+          -                android:valueType="floatType"
+          -                android:interpolator="@android:anim/accelerate_interpolator"/>
+          -        </aapt:attr>
+          -    </target>
+          -    <target android:name="path_2">
+          -        <aapt:attr name="android:animation">
+          -            <set>
+          -                <objectAnimator
+          -                    android:propertyName="trimPathEnd"
+          -                    android:duration="350"
+          -                    android:valueFrom="0"
+          -                    android:valueTo="0"
+          -                    android:valueType="floatType"
+          -                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+          -                <objectAnimator
+          -                    android:propertyName="trimPathEnd"
+          -                    android:startOffset="350"
+          -                    android:duration="250"
+          -                    android:valueFrom="0"
+          -                    android:valueTo="1"
+          -                    android:valueType="floatType"
+          -                    android:interpolator="@android:anim/accelerate_interpolator"/>
+          -            </set>
+          -        </aapt:attr>
+          -    </target>
+          -    <target android:name="path_3">
+          -        <aapt:attr name="android:animation">
+          -            <set>
+          -                <objectAnimator
+          -                    android:propertyName="trimPathEnd"
+          -                    android:duration="600"
+          -                    android:valueFrom="0"
+          -                    android:valueTo="0"
+          -                    android:valueType="floatType"
+          -                    android:interpolator="@android:interpolator/fast_out_slow_in"/>
+          -                <objectAnimator
+          -                    android:propertyName="trimPathEnd"
+          -                    android:startOffset="600"
+          -                    android:duration="400"
+          -                    android:valueFrom="0"
+          -                    android:valueTo="1"
+          -                    android:valueType="floatType"
+          -                    android:interpolator="@android:anim/decelerate_interpolator"/>
+          -            </set>
+          -        </aapt:attr>
+          -    </target>
+          -</animated-vector>
+          \ No newline at end of file
+          +<vector xmlns:android="http://schemas.android.com/apk/res/android"
+          +    android:width="108dp"
+          +    android:height="108dp"
+          +    android:viewportWidth="108"
+          +    android:viewportHeight="108">
+          +  <path
+          +      android:fillColor="#00000000"
+          +      android:strokeColor="@color/ic_splash"
+          +      android:strokeWidth="5"
+          +      android:pathData="M26,50a24,24 0 1,0 48,0a24,24 0 1,0 -48,0z"/>
+          +  <path
+          +      android:fillColor="#00000000"
+          +      android:strokeColor="@color/ic_splash"
+          +      android:strokeWidth="8"
+          +      android:strokeLineCap="round"
+          +      android:pathData="M68,68L86,86"/>
+          +</vector>
+          diff --git a/android/app/src/main/res/values/colors.xml b/android/app/src/main/res/values/colors.xml
+          index 7e54adc..1f27382 100644
+          --- a/android/app/src/main/res/values/colors.xml
+          +++ b/android/app/src/main/res/values/colors.xml
+          @@ -1,6 +1,6 @@
+           <?xml version="1.0" encoding="utf-8"?>
+           <resources>
+          -    <color name="ic_launcher_background">#131416</color>
+          +    <color name="ic_launcher_background">#0E2A2F</color>
+               <color name="bg_splash">#FFFFFF</color>
+               <color name="ic_splash">#000000</color>
+               <color name="ic_splash_grey">#AAAAAA</color>
+          diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+          index 6e3a896..b69c1bb 100644
+          --- a/android/app/src/main/res/values/strings.xml
+          +++ b/android/app/src/main/res/values/strings.xml
+          @@ -1,6 +1,6 @@
+           <?xml version="1.0" encoding="utf-8"?>
+           <resources>
+          -    <string name="widget_broadcast_title">Lichess Broadcasts</string>
+          +    <string name="widget_broadcast_title">DepthLine Broadcasts</string>
+               <string name="widget_broadcast_description">Shows ongoing and upcoming chess broadcasts.</string>
+               <string name="widget_live">LIVE</string>
+               <string name="widget_no_broadcasts">No active broadcasts</string>
+          diff --git a/lib/src/app.dart b/lib/src/app.dart
+          index bed86b4..10662bb 100644
+          --- a/lib/src/app.dart
+          +++ b/lib/src/app.dart
+          @@ -12,29 +12,16 @@ import 'package:lichess_mobile/l10n/l10n.dart';
+           import 'package:lichess_mobile/src/constants.dart';
+           import 'package:lichess_mobile/src/intl.dart';
+           import 'package:lichess_mobile/src/model/account/account_repository.dart';
+          -import 'package:lichess_mobile/src/model/account/ongoing_games_notifier.dart';
+           import 'package:lichess_mobile/src/model/common/preloaded_data.dart';
+           import 'package:lichess_mobile/src/model/game/game_live_activity.dart';
+           import 'package:lichess_mobile/src/model/settings/board_preferences.dart';
+           import 'package:lichess_mobile/src/model/settings/general_preferences.dart';
+          -import 'package:lichess_mobile/src/network/connectivity.dart';
+          -import 'package:lichess_mobile/src/service/account_service.dart';
+          -import 'package:lichess_mobile/src/service/announce_service.dart';
+          -import 'package:lichess_mobile/src/service/app_links_service.dart';
+           import 'package:lichess_mobile/src/service/app_log_service.dart';
+          -import 'package:lichess_mobile/src/service/broadcast_service.dart';
+          -import 'package:lichess_mobile/src/service/challenge_service.dart';
+          -import 'package:lichess_mobile/src/service/correspondence_service.dart';
+          -import 'package:lichess_mobile/src/service/message_service.dart';
+          -import 'package:lichess_mobile/src/service/notification_service.dart';
+          -import 'package:lichess_mobile/src/service/quick_actions.dart';
+          -import 'package:lichess_mobile/src/service/recap_service.dart';
+          -import 'package:lichess_mobile/src/service/shared_pgn_service.dart';
+           import 'package:lichess_mobile/src/tab_navigation.dart';
+          -import 'package:lichess_mobile/src/tab_scaffold.dart';
+           import 'package:lichess_mobile/src/theme.dart';
+           import 'package:lichess_mobile/src/ui_event_coordinator.dart';
+           import 'package:lichess_mobile/src/utils/screen.dart';
+          +import 'package:lichess_mobile/src/view/kashf/kashf_home_screen.dart';
+           import 'package:lichess_mobile/src/widgets/platform.dart' show usePinnedNavBar;
+           import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' show GlassNavigationShell;
+           import 'package:material_ui/material_ui.dart';
+          @@ -79,27 +66,15 @@ class const Application({super.key}) extends ConsumerStatefulWidget {
+           }
+
+           class _AppState() extends ConsumerState<Application> {
+          -  /// Whether the app has checked for online status for the first time.
+          -  bool _firstTimeOnlineCheck = false;
+             final _navigatorKey = GlobalKey<NavigatorState>();
+
+             @override
+             void initState() {
+               // Start services. The UI event coordinator comes first: it must be listening on the event bus
+               // before any service has a chance to emit.
+          +    // DepthLine only analyzes games: the services for playing, messaging and notifications stay off.
+               ref.read(uiEventCoordinatorProvider).start();
+               ref.read(appLogServiceProvider).start();
+          -    ref.read(notificationServiceProvider).start();
+          -    ref.read(messageServiceProvider).start();
+          -    ref.read(challengeServiceProvider).start();
+          -    ref.read(accountServiceProvider).start();
+          -    ref.read(correspondenceServiceProvider).start();
+          -    ref.read(quickActionServiceProvider).start();
+          -    ref.read(announceServiceProvider).start();
+          -    ref.read(appLinksServiceProvider).start();
+          -    ref.read(sharedPgnServiceProvider).start();
+          -    ref.read(broadcastServiceProvider).start();
+          -    ref.read(recapServiceProvider).start();
+
+               if (Platform.isIOS) {
+                 HomeWidget.setAppGroupId(_kIosAppGroupId);
+          @@ -138,30 +113,6 @@ class _AppState() extends ConsumerState<Application> {
+                 Intl.defaultLocale = (locale ?? getSystemLocale(WidgetsBinding.instance)).toLanguageTag();
+               });
+
+          -    // Listening to the settled status rather than to [isDeviceOnlineProvider]: both actions are
+          -    // network calls, which must not be made on the optimistic assumption that a device whose
+          -    // status is not known yet is online.
+          -    ref.listenManual(connectivityChangesProvider, (prev, current) async {
+          -      // The previous state is read with [isDeviceOnlineIn], so that coming back from a check that
+          -      // failed — offline as far as the app is concerned — is an edge like any other.
+          -      final prevWasOffline = prev != null && !isDeviceOnlineIn(prev);
+          -      final currentIsOnline = current.value?.isOnline == true;
+          -
+          -      // Play registered moves whenever the app comes back online.
+          -      if (prevWasOffline && currentIsOnline) {
+          -        final nbMovesPlayed = await ref.read(correspondenceServiceProvider).playRegisteredMoves();
+          -        if (nbMovesPlayed > 0) {
+          -          ref.invalidate(ongoingGamesProvider);
+          -        }
+          -      }
+          -
+          -      // Perform actions once when the app comes online.
+          -      if (currentIsOnline && !_firstTimeOnlineCheck) {
+          -        _firstTimeOnlineCheck = true;
+          -        ref.read(correspondenceServiceProvider).syncGames();
+          -      }
+          -    });
+          -
+               super.initState();
+             }
+
+          @@ -202,7 +153,7 @@ class _AppState() extends ConsumerState<Application> {
+                   CupertinoLocalizationsEo.delegate,
+                 ],
+                 supportedLocales: AppLocalizations.supportedLocales,
+          -      title: 'lichess.org',
+          +      title: 'DepthLine',
+                 locale: themeConfig.$5,
+                 theme: theme.copyWith(
+                   navigationBarTheme: isIOS
+          @@ -230,7 +181,7 @@ class _AppState() extends ConsumerState<Application> {
+                     ),
+                   );
+                 },
+          -      home: const MainTabScaffold(),
+          +      home: const KashfHomeScreen(),
+                 navigatorObservers: [rootNavPageRouteObserver, rootNavRouteStackObserver],
+               );
+             }
           diff --git a/lib/src/constants.dart b/lib/src/constants.dart
           index 802ec6b..07551a2 100644
           --- a/lib/src/constants.dart
@@ -893,6 +1320,484 @@ jobs:
                    )
                    .then(
                      (value) => value
+          diff --git a/lib/src/model/kashf/game_review.dart b/lib/src/model/kashf/game_review.dart
+          new file mode 100644
+          index 0000000..0e56a48
+          --- /dev/null
+          +++ b/lib/src/model/kashf/game_review.dart
+          @@ -0,0 +1,251 @@
+          +import 'dart:math' as math;
+          +
+          +import 'package:dartchess/dartchess.dart';
+          +import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+          +import 'package:lichess_mobile/src/model/analysis/move_classification.dart';
+          +import 'package:lichess_mobile/src/model/common/node.dart';
+          +import 'package:lichess_mobile/src/model/common/uci.dart';
+          +
+          +/// A move of the mainline with everything the review needs to talk about it.
+          +class const ReviewMove({
+          +  /// The 1-based index of the move on the mainline.
+          +  required final int index,
+          +  required final Side side,
+          +  required final UciPath path,
+          +  required final UciPath parentPath,
+          +  required final String san,
+          +  required final MoveClass? moveClass,
+          +
+          +  /// The winning chances of the player who moved, in percent, before the move.
+          +  required final double? winBefore,
+          +
+          +  /// The winning chances of the player who moved, in percent, after the move.
+          +  required final double? winAfter,
+          +
+          +  /// The accuracy of the move in [0, 100].
+          +  required final double? accuracy,
+          +
+          +  /// The engine move that was best in the position before the move.
+          +  required final Move? bestMove,
+          +  required final String? bestSan,
+          +
+          +  /// Whether the position after the move is a forced mate for the opponent.
+          +  required final bool allowsMate,
+          +}) {
+          +  /// How many percent of winning chances the move lost.
+          +  double? get loss => winBefore == null || winAfter == null ? null : winBefore! - winAfter!;
+          +
+          +  /// The move number in the usual notation, e.g. `12.` or `12...`.
+          +  String get numberedSan => side == Side.white ? '${(index + 1) ~/ 2}. $san' : '${index ~/ 2}... $san';
+          +
+          +  /// Whether the played move is the engine's best move.
+          +  bool get isBest => moveClass == MoveClass.best || moveClass == MoveClass.brilliant || moveClass == MoveClass.great;
+          +}
+          +
+          +/// A review of the mainline of a game.
+          +class const GameReview({
+          +  required final IList<ReviewMove> moves,
+          +
+          +  /// Winning chances of white in percent, for the initial position and after each move; `null`
+          +  /// when the position is not evaluated yet.
+          +  required final IList<double?> whiteWinPercents,
+          +  required final double? whiteAccuracy,
+          +  required final double? blackAccuracy,
+          +
+          +  /// The number of positions that are evaluated.
+          +  required final int evaluated,
+          +  required final int total,
+          +}) {
+          +  bool get isComplete => evaluated >= total;
+          +
+          +  double? accuracyOf(Side side) => side == Side.white ? whiteAccuracy : blackAccuracy;
+          +
+          +  /// The moves of [side] that lost the most winning chances, worst first.
+          +  List<ReviewMove> keyMistakes(Side side, {int max = 8}) {
+          +    final mistakes = moves.where((m) => m.side == side && (m.moveClass?.isError ?? false)).toList()
+          +      ..sort((a, b) => (b.loss ?? 0).compareTo(a.loss ?? 0));
+          +    return mistakes.take(max).toList();
+          +  }
+          +}
+          +
+          +/// Winning chances in percent of white in the position of [node].
+          +double? _whiteWinPercent(ViewNode node) {
+          +  final position = node.position;
+          +  if (position.isCheckmate) return position.turn == Side.white ? 0.0 : 100.0;
+          +  if (position.isGameOver) return 50.0;
+          +  final eval = node.eval;
+          +  if (eval == null || eval.pvs.isEmpty || (eval.cp == null && eval.mate == null)) return null;
+          +  if (eval.depth < 6) return null;
+          +  return (eval.winningChances(Side.white) + 1) * 50;
+          +}
+          +
+          +/// The accuracy of a move that changed the winning chances of the mover from [before] to [after],
+          +/// using the Lichess formula.
+          +double moveAccuracy(double before, double after) {
+          +  final raw = 103.1668100711649 * math.exp(-0.04354415386753951 * (before - after)) -
+          +      3.166924740191411 +
+          +      1;
+          +  return math.min(100.0, math.max(0.0, raw));
+          +}
+          +
+          +double _standardDeviation(List<double> values) {
+          +  final mean = values.reduce((a, b) => a + b) / values.length;
+          +  final variance =
+          +      values.map((v) => (v - mean) * (v - mean)).reduce((a, b) => a + b) / values.length;
+          +  return math.sqrt(variance);
+          +}
+          +
+          +/// Reviews the mainline under [root].
+          +GameReview reviewMainline(ViewNode root) {
+          +  final branches = root.mainline.toList(growable: false);
+          +  final nodes = <ViewNode>[root, ...branches];
+          +
+          +  final rawWins = <double?>[
+          +    for (final (i, node) in nodes.indexed) _whiteWinPercent(node) ?? (i == 0 ? 50.0 : null),
+          +  ];
+          +
+          +  // Fill the holes only to weight the moves, the displayed values keep the holes.
+          +  final filled = <double>[];
+          +  double last = 50.0;
+          +  for (final win in rawWins) {
+          +    last = win ?? last;
+          +    filled.add(last);
+          +  }
+          +
+          +  // The moves of volatile positions count more, as Lichess does.
+          +  final windowSize = math.min(8, math.max(2, branches.length ~/ 10));
+          +  double weightAt(int moveIndex) {
+          +    final start = math.min(
+          +      math.max(0, moveIndex - (windowSize - 2)),
+          +      math.max(0, filled.length - windowSize),
+          +    );
+          +    final end = math.min(filled.length, start + windowSize);
+          +    final window = filled.sublist(start, end);
+          +    if (window.length < 2) return 0.5;
+          +    return math.min(12.0, math.max(0.5, _standardDeviation(window)));
+          +  }
+          +
+          +  final moves = <ReviewMove>[];
+          +  final accuracies = <Side, List<({double accuracy, double weight})>>{
+          +    Side.white: [],
+          +    Side.black: [],
+          +  };
+          +
+          +  ViewNode parent = root;
+          +  ViewNode? grandparent;
+          +  UciPath parentPath = UciPath.empty;
+          +  for (final (i, branch) in branches.indexed) {
+          +    final side = parent.position.turn;
+          +    final path = parentPath + branch.id;
+          +    final moveClass = classifyMove(parent: parent, grandparent: grandparent, branch: branch);
+          +
+          +    final whiteBefore = rawWins[i];
+          +    final whiteAfter = rawWins[i + 1];
+          +    final winBefore = whiteBefore == null ? null : (side == Side.white ? whiteBefore : 100 - whiteBefore);
+          +    final winAfter = whiteAfter == null ? null : (side == Side.white ? whiteAfter : 100 - whiteAfter);
+          +
+          +    double? accuracy;
+          +    if (winBefore != null && winAfter != null) {
+          +      accuracy = moveAccuracy(winBefore, winAfter);
+          +      accuracies[side]!.add((accuracy: accuracy, weight: weightAt(i)));
+          +    }
+          +
+          +    final best = parent.eval?.bestMove;
+          +    String? bestSan;
+          +    if (best != null) {
+          +      try {
+          +        if (parent.position.isLegal(best)) bestSan = parent.position.makeSan(best).$2;
+          +      } catch (_) {
+          +        bestSan = null;
+          +      }
+          +    }
+          +
+          +    final eval = branch.eval;
+          +    moves.add(
+          +      ReviewMove(
+          +        index: i + 1,
+          +        side: side,
+          +        path: path,
+          +        parentPath: parentPath,
+          +        san: branch.sanMove.san,
+          +        moveClass: moveClass,
+          +        winBefore: winBefore,
+          +        winAfter: winAfter,
+          +        accuracy: accuracy,
+          +        bestMove: best,
+          +        bestSan: bestSan != null && bestSan != branch.sanMove.san ? bestSan : null,
+          +        allowsMate: eval != null && eval.mate != null && winAfter != null && winAfter <= 0.5,
+          +      ),
+          +    );
+          +
+          +    grandparent = parent;
+          +    parent = branch;
+          +    parentPath = path;
+          +  }
+          +
+          +  double? gameAccuracy(Side side) {
+          +    final list = accuracies[side]!;
+          +    if (list.isEmpty) return null;
+          +    final weightSum = list.fold<double>(0, (sum, e) => sum + e.weight);
+          +    final weighted = list.fold<double>(0, (sum, e) => sum + e.accuracy * e.weight) / weightSum;
+          +    final harmonic = list.length / list.fold<double>(0, (sum, e) => sum + 1 / math.max(e.accuracy, 0.5));
+          +    return (weighted + harmonic) / 2;
+          +  }
+          +
+          +  return GameReview(
+          +    moves: moves.toIList(),
+          +    whiteWinPercents: rawWins.toIList(),
+          +    whiteAccuracy: gameAccuracy(Side.white),
+          +    blackAccuracy: gameAccuracy(Side.black),
+          +    evaluated: rawWins.where((w) => w != null).length,
+          +    total: rawWins.length,
+          +  );
+          +}
+          +
+          +/// A short explanation of why [move] got its classification, for the user.
+          +String explainMove(ReviewMove move) {
+          +  final loss = move.loss;
+          +  final lossText = loss == null ? '' : ' It cost you about ${loss.round()}% of your winning chances.';
+          +  final best = move.bestSan == null ? '' : ' The best move was ${move.bestSan}.';
+          +
+          +  switch (move.moveClass) {
+          +    case null:
+          +      return 'This move is still being analyzed.';
+          +    case MoveClass.brilliant:
+          +      return 'A brilliant move: you gave up material for a strong position, and the engine confirms it.';
+          +    case MoveClass.great:
+          +      return 'A great move: it was the only move that kept your position, and you found it.';
+          +    case MoveClass.best:
+          +      return 'The best move of the engine.';
+          +    case MoveClass.excellent:
+          +      return 'An excellent move, almost as good as the best one.';
+          +    case MoveClass.good:
+          +      return 'A good move that keeps the balance of the position.';
+          +    case MoveClass.book:
+          +      return 'A known opening move.';
+          +    case MoveClass.inaccuracy:
+          +      return 'A small inaccuracy.$lossText$best';
+          +    case MoveClass.mistake:
+          +      final before = move.winBefore;
+          +      final after = move.winAfter;
+          +      final detail = move.allowsMate
+          +          ? ' It allows a forced checkmate.'
+          +          : before != null && after != null && before >= 65 && after < 55
+          +          ? ' You let a winning position slip away.'
+          +          : '';
+          +      return 'A mistake.$detail$lossText$best';
+          +    case MoveClass.miss:
+          +      return 'A missed chance: the opponent had just made an error, and this move did not '
+          +          'take advantage of it.$lossText$best';
+          +    case MoveClass.blunder:
+          +      final before = move.winBefore;
+          +      final detail = move.allowsMate
+          +          ? ' It allows a forced checkmate.'
+          +          : before != null && before >= 65
+          +          ? ' It throws away a winning position.'
+          +          : before != null && before >= 40
+          +          ? ' It turns a balanced position into a lost one.'
+          +          : '';
+          +      return 'A blunder.$detail$lossText$best';
+          +  }
+          +}
+          diff --git a/lib/src/model/kashf/kashf_games.dart b/lib/src/model/kashf/kashf_games.dart
+          new file mode 100644
+          index 0000000..54e2ea9
+          --- /dev/null
+          +++ b/lib/src/model/kashf/kashf_games.dart
+          @@ -0,0 +1,215 @@
+          +import 'package:dartchess/dartchess.dart';
+          +import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+          +import 'package:flutter_riverpod/flutter_riverpod.dart';
+          +import 'package:lichess_mobile/src/binding/binding.dart';
+          +import 'package:lichess_mobile/src/model/common/chess.dart';
+          +import 'package:lichess_mobile/src/model/common/id.dart';
+          +import 'package:lichess_mobile/src/model/game/game_repository.dart';
+          +import 'package:lichess_mobile/src/model/game/game_status.dart';
+          +import 'package:lichess_mobile/src/network/http.dart';
+          +
+          +/// The website a game comes from.
+          +enum KashfSite { lichess, chesscom }
+          +
+          +/// A finished game of the user, from Lichess or chess.com.
+          +class const KashfGame({
+          +  required final KashfSite site,
+          +  required final String id,
+          +  required final String white,
+          +  required final String black,
+          +  required final int? whiteRating,
+          +  required final int? blackRating,
+          +
+          +  /// `1-0`, `0-1`, `1/2-1/2` or `*`.
+          +  required final String result,
+          +  required final DateTime playedAt,
+          +
+          +  /// For example `Blitz` or `Rapid`.
+          +  required final String speed,
+          +
+          +  /// The side played by the user whose games are listed.
+          +  required final Side userSide,
+          +
+          +  /// The game id on Lichess, for the games from Lichess.
+          +  required final GameId? lichessId,
+          +
+          +  /// The PGN, for the games from chess.com.
+          +  required final String? pgn,
+          +}) {
+          +  /// What the result means for the user: 1 win, 0 draw, -1 loss, `null` unknown.
+          +  int? get userOutcome => switch (result) {
+          +    '1-0' => userSide == Side.white ? 1 : -1,
+          +    '0-1' => userSide == Side.black ? 1 : -1,
+          +    '1/2-1/2' => 0,
+          +    _ => null,
+          +  };
+          +}
+          +
+          +/// The usernames of the user on each website, saved on the device.
+          +typedef KashfUsernamesState = ({String lichess, String chesscom});
+          +
+          +const _kLichessUsernameKey = 'kashf.lichessUsername';
+          +const _kChesscomUsernameKey = 'kashf.chesscomUsername';
+          +
+          +final kashfUsernamesProvider = NotifierProvider<KashfUsernamesNotifier, KashfUsernamesState>(
+          +  KashfUsernamesNotifier.new,
+          +);
+          +
+          +class KashfUsernamesNotifier extends Notifier<KashfUsernamesState> {
+          +  @override
+          +  KashfUsernamesState build() {
+          +    final prefs = LichessBinding.instance.sharedPreferences;
+          +    return (
+          +      lichess: prefs.getString(_kLichessUsernameKey) ?? '',
+          +      chesscom: prefs.getString(_kChesscomUsernameKey) ?? '',
+          +    );
+          +  }
+          +
+          +  Future<void> save({required String lichess, required String chesscom}) async {
+          +    final prefs = LichessBinding.instance.sharedPreferences;
+          +    final cleanLichess = lichess.trim();
+          +    final cleanChesscom = chesscom.trim();
+          +    state = (lichess: cleanLichess, chesscom: cleanChesscom);
+          +    await prefs.setString(_kLichessUsernameKey, cleanLichess);
+          +    await prefs.setString(_kChesscomUsernameKey, cleanChesscom);
+          +  }
+          +}
+          +
+          +/// The games of the user and the errors met while loading them.
+          +typedef KashfGamesResult = ({IList<KashfGame> games, IList<String> errors});
+          +
+          +typedef _SiteResult = ({List<KashfGame> games, String? error});
+          +
+          +const _kMaxGamesPerSite = 40;
+          +
+          +final kashfGamesProvider = FutureProvider.autoDispose<KashfGamesResult>((Ref ref) async {
+          +  final names = ref.watch(kashfUsernamesProvider);
+          +
+          +  final results = await Future.wait([
+          +    if (names.lichess.isNotEmpty)
+          +      _loadSite('Lichess', () => _fetchLichess(ref, names.lichess)),
+          +    if (names.chesscom.isNotEmpty)
+          +      _loadSite('chess.com', () => _fetchChesscom(ref, names.chesscom)),
+          +  ]);
+          +
+          +  final games = <KashfGame>[for (final result in results) ...result.games]
+          +    ..sort((a, b) => b.playedAt.compareTo(a.playedAt));
+          +  final errors = <String>[
+          +    for (final result in results)
+          +      if (result.error != null) result.error!,
+          +  ];
+          +  return (games: games.toIList(), errors: errors.toIList());
+          +});
+          +
+          +Future<_SiteResult> _loadSite(String label, Future<List<KashfGame>> Function() fetch) async {
+          +  try {
+          +    return (games: await fetch(), error: null);
+          +  } on ServerException catch (e) {
+          +    final message = e.statusCode == 404
+          +        ? '$label: user not found'
+          +        : '$label: the server answered ${e.statusCode}';
+          +    return (games: <KashfGame>[], error: message);
+          +  } catch (_) {
+          +    return (games: <KashfGame>[], error: '$label: could not load the games');
+          +  }
+          +}
+          +
+          +Future<List<KashfGame>> _fetchLichess(Ref ref, String username) async {
+          +  final games = await ref
+          +      .read(gameRepositoryProvider)
+          +      .getUserGames(UserId.fromUserName(username), max: _kMaxGamesPerSite);
+          +
+          +  return [
+          +    for (final (:game, :pov) in games)
+          +      if (game.status.value >= GameStatus.mate.value && game.variant == Variant.standard)
+          +        KashfGame(
+          +          site: KashfSite.lichess,
+          +          id: game.id.value,
+          +          white: game.white.user?.name ?? game.white.name ?? 'Anonymous',
+          +          black: game.black.user?.name ?? game.black.name ?? 'Anonymous',
+          +          whiteRating: game.white.rating,
+          +          blackRating: game.black.rating,
+          +          result: switch (game.winner) {
+          +            Side.white => '1-0',
+          +            Side.black => '0-1',
+          +            null => '1/2-1/2',
+          +          },
+          +          playedAt: game.lastMoveAt,
+          +          speed: _capitalize(game.speed.name),
+          +          userSide: pov,
+          +          lichessId: game.id,
+          +          pgn: null,
+          +        ),
+          +  ];
+          +}
+          +
+          +Future<List<KashfGame>> _fetchChesscom(Ref ref, String username) async {
+          +  final client = ref.read(defaultClientProvider);
+          +  final user = username.toLowerCase();
+          +
+          +  final archives = await client.readJson(
+          +    Uri.https('api.chess.com', '/pub/player/$user/games/archives'),
+          +    mapper: (json) => json,
+          +  );
+          +  final urls = ((archives['archives'] as List<dynamic>?) ?? const <dynamic>[]).cast<String>();
+          +
+          +  final games = <KashfGame>[];
+          +  // The two most recent months are enough to list the latest games.
+          +  for (final url in urls.reversed.take(2)) {
+          +    final month = await client.readJson(Uri.parse(url), mapper: (json) => json);
+          +    final rawGames = (month['games'] as List<dynamic>?) ?? const <dynamic>[];
+          +    for (final raw in rawGames) {
+          +      final game = _parseChesscomGame(raw, user);
+          +      if (game != null) games.add(game);
+          +    }
+          +  }
+          +
+          +  games.sort((a, b) => b.playedAt.compareTo(a.playedAt));
+          +  return games.take(_kMaxGamesPerSite).toList();
+          +}
+          +
+          +KashfGame? _parseChesscomGame(Object? raw, String user) {
+          +  if (raw is! Map<String, dynamic>) return null;
+          +  final pgn = raw['pgn'];
+          +  final white = raw['white'];
+          +  final black = raw['black'];
+          +  final endTime = raw['end_time'];
+          +  // Only the standard chess is analyzed.
+          +  if (pgn is! String || white is! Map<String, dynamic> || black is! Map<String, dynamic>) {
+          +    return null;
+          +  }
+          +  if (raw['rules'] != 'chess' || endTime is! int) return null;
+          +
+          +  final whiteName = white['username'];
+          +  final blackName = black['username'];
+          +  if (whiteName is! String || blackName is! String) return null;
+          +
+          +  final whiteResult = white['result'];
+          +  final blackResult = black['result'];
+          +  final result = whiteResult == 'win'
+          +      ? '1-0'
+          +      : blackResult == 'win'
+          +      ? '0-1'
+          +      : '1/2-1/2';
+          +
+          +  final url = raw['url'];
+          +  final timeClass = raw['time_class'];
+          +
+          +  return KashfGame(
+          +    site: KashfSite.chesscom,
+          +    id: url is String ? url.split('/').last : endTime.toString(),
+          +    white: whiteName,
+          +    black: blackName,
+          +    whiteRating: white['rating'] is int ? white['rating'] as int : null,
+          +    blackRating: black['rating'] is int ? black['rating'] as int : null,
+          +    result: result,
+          +    playedAt: DateTime.fromMillisecondsSinceEpoch(endTime * 1000),
+          +    speed: timeClass is String ? _capitalize(timeClass) : 'Chess',
+          +    userSide: whiteName.toLowerCase() == user ? Side.white : Side.black,
+          +    lichessId: null,
+          +    pgn: pgn,
+          +  );
+          +}
+          +
+          +String _capitalize(String text) =>
+          +    text.isEmpty ? text : '${text[0].toUpperCase()}${text.substring(1)}';
           diff --git a/lib/src/model/user/user_repository.dart b/lib/src/model/user/user_repository.dart
           index 5797d59..be2cfe9 100644
           --- a/lib/src/model/user/user_repository.dart
@@ -1089,17 +1994,66 @@ jobs:
              }
            }
           diff --git a/lib/src/view/analysis/analysis_screen.dart b/lib/src/view/analysis/analysis_screen.dart
-          index 34b2182..9a832d7 100644
+          index 34b2182..8b0e3ca 100644
           --- a/lib/src/view/analysis/analysis_screen.dart
           +++ b/lib/src/view/analysis/analysis_screen.dart
-          @@ -405,6 +405,7 @@ class const _Body({
-                         serverAnalysisSource: analysisState.serverAnalysisSource,
-                         playersAnalysis: analysisState.playersAnalysis,
-                         pgnHeaders: analysisState.pgnHeaders,
-          +              root: analysisState.root,
-                         whiteUser: analysisState.archivedGame?.white.user,
-                         blackUser: analysisState.archivedGame?.black.user,
-                         acplChartParams: analysisState.acplChartData != null
+          @@ -23,7 +23,7 @@ import 'package:lichess_mobile/src/view/analysis/board_size_toggle_button.dart';
+           import 'package:lichess_mobile/src/view/analysis/conditional_premoves.dart';
+           import 'package:lichess_mobile/src/view/analysis/game_analysis_board.dart';
+           import 'package:lichess_mobile/src/view/analysis/retro_screen.dart';
+          -import 'package:lichess_mobile/src/view/analysis/server_analysis.dart';
+          +import 'package:lichess_mobile/src/view/kashf/depthline_review.dart';
+           import 'package:lichess_mobile/src/view/analysis/tree_view.dart';
+           import 'package:lichess_mobile/src/view/engine/engine_button.dart';
+           import 'package:lichess_mobile/src/view/engine/engine_gauge.dart';
+          @@ -240,14 +240,16 @@ class _TabbedBodyState() extends State<_TabbedBody> with SingleTickerProviderSta
+               tabs = [
+                 AnalysisTab.explorer,
+                 AnalysisTab.moves,
+          -      if (widget.options case ArchivedGame()) AnalysisTab.summary,
+          +      if (widget.options case ArchivedGame() || Pgn()) AnalysisTab.summary,
+                 if (widget.showMoveTimes) AnalysisTab.moveTimes,
+                 if (widget.options case ActiveCorrespondenceGame()) AnalysisTab.conditionalPremoves,
+               ];
+
+               _tabController = TabController(
+                 vsync: this,
+          -      initialIndex: tabs.indexOf(AnalysisTab.moves),
+          +      initialIndex: tabs.indexOf(
+          +        tabs.contains(AnalysisTab.summary) ? AnalysisTab.summary : AnalysisTab.moves,
+          +      ),
+                 length: tabs.length,
+               );
+             }
+          @@ -400,27 +402,7 @@ class const _Body({
+                       },
+                     ),
+                     AnalysisTreeView(options),
+          -          if (options case ArchivedGame())
+          -            ServerAnalysisSummary(
+          -              serverAnalysisSource: analysisState.serverAnalysisSource,
+          -              playersAnalysis: analysisState.playersAnalysis,
+          -              pgnHeaders: analysisState.pgnHeaders,
+          -              whiteUser: analysisState.archivedGame?.white.user,
+          -              blackUser: analysisState.archivedGame?.black.user,
+          -              acplChartParams: analysisState.acplChartData != null
+          -                  ? (
+          -                      acplChartData: analysisState.acplChartData!,
+          -                      division: analysisState.division,
+          -                      rootPly: analysisState.root.position.ply,
+          -                      currentNodePly: analysisState.currentPosition.ply,
+          -                      isOnMainline: analysisState.isOnMainline,
+          -                      onJumpToNode: ref
+          -                          .read(analysisControllerProvider(options).notifier)
+          -                          .jumpToNthNodeOnMainline,
+          -                    )
+          -                  : null,
+          -              onRequestServerAnalysis: ref.read(ctrlProvider.notifier).requestServerAnalysis,
+          -            ),
+          +          if (options case ArchivedGame() || Pgn()) DepthLineReview(options: options),
+                     if (tabs.contains(AnalysisTab.moveTimes))
+                       ListView(
+                         children: [
           diff --git a/lib/src/view/analysis/game_analysis_board.dart b/lib/src/view/analysis/game_analysis_board.dart
           index 7fe87ff..f8ae179 100644
           --- a/lib/src/view/analysis/game_analysis_board.dart
@@ -1176,6 +2130,541 @@ jobs:
                          premovePaths: analysisState.forecast?.lines,
                          displayMode: prefs.inlineNotation ? .inlineNotation : .twoColumn,
                        ),
+          diff --git a/lib/src/view/kashf/depthline_review.dart b/lib/src/view/kashf/depthline_review.dart
+          new file mode 100644
+          index 0000000..74b845c
+          --- /dev/null
+          +++ b/lib/src/view/kashf/depthline_review.dart
+          @@ -0,0 +1,316 @@
+          +import 'dart:math' as math;
+          +
+          +import 'package:dartchess/dartchess.dart';
+          +import 'package:flutter_riverpod/flutter_riverpod.dart';
+          +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
+          +import 'package:lichess_mobile/src/model/common/uci.dart';
+          +import 'package:lichess_mobile/src/model/kashf/game_review.dart';
+          +import 'package:lichess_mobile/src/widgets/move_class.dart';
+          +import 'package:lichess_mobile/src/widgets/move_class_badge.dart';
+          +import 'package:lichess_mobile/src/widgets/move_class_summary.dart';
+          +import 'package:material_ui/material_ui.dart';
+          +
+          +/// The game review of DepthLine: accuracy, evaluation graph, classification table, key mistakes and
+          +/// a short explanation of the current move.
+          +class const DepthLineReview({required final AnalysisOptions options, super.key})
+          +    extends ConsumerWidget {
+          +  @override
+          +  Widget build(BuildContext context, WidgetRef ref) {
+          +    final ctrlProvider = analysisControllerProvider(options);
+          +    final state = ref.watch(ctrlProvider).requireValue;
+          +    final controller = ref.read(ctrlProvider.notifier);
+          +    final review = reviewMainline(state.root);
+          +    final headers = state.pgnHeaders;
+          +
+          +    final whiteName = headers['White'] ?? 'White';
+          +    final blackName = headers['Black'] ?? 'Black';
+          +    final userSide = switch (options) {
+          +      Pgn(:final orientation) || ArchivedGame(:final orientation) => orientation,
+          +      _ => state.pov,
+          +    };
+          +    final textTheme = TextTheme.of(context);
+          +
+          +    final currentMove = review.moves.where((m) => m.path == state.currentPath).firstOrNull;
+          +
+          +    return ListView(
+          +      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          +      children: [
+          +        Row(
+          +          children: [
+          +            Expanded(
+          +              child: _AccuracyCard(
+          +                name: whiteName,
+          +                accuracy: review.whiteAccuracy,
+          +                isUser: userSide == Side.white,
+          +              ),
+          +            ),
+          +            const SizedBox(width: 12),
+          +            Expanded(
+          +              child: _AccuracyCard(
+          +                name: blackName,
+          +                accuracy: review.blackAccuracy,
+          +                isUser: userSide == Side.black,
+          +              ),
+          +            ),
+          +          ],
+          +        ),
+          +        if (!review.isComplete) ...[
+          +          const SizedBox(height: 12),
+          +          LinearProgressIndicator(value: review.evaluated / review.total),
+          +          const SizedBox(height: 4),
+          +          Text(
+          +            'Analyzing the game… ${review.evaluated}/${review.total} positions',
+          +            style: textTheme.bodySmall,
+          +          ),
+          +        ],
+          +        const SizedBox(height: 16),
+          +        Text('Evaluation', style: textTheme.titleSmall),
+          +        const SizedBox(height: 8),
+          +        SizedBox(
+          +          height: 120,
+          +          child: _EvalGraph(
+          +            review: review,
+          +            currentIndex: currentMove?.index,
+          +            onJump: controller.jumpToNthNodeOnMainline,
+          +          ),
+          +        ),
+          +        if (currentMove != null) ...[
+          +          const SizedBox(height: 16),
+          +          _CoachCard(
+          +            move: currentMove,
+          +            onTryBest: currentMove.bestMove == null
+          +                ? null
+          +                : () {
+          +                    controller.userJump(currentMove.parentPath);
+          +                    controller.onUserMove(currentMove.bestMove!);
+          +                  },
+          +          ),
+          +        ],
+          +        const SizedBox(height: 16),
+          +        Text('Moves', style: textTheme.titleSmall),
+          +        MoveClassSummaryTable(root: state.root),
+          +        _KeyMistakes(
+          +          review: review,
+          +          side: userSide,
+          +          onJump: controller.userJump,
+          +        ),
+          +      ],
+          +    );
+          +  }
+          +}
+          +
+          +class const _AccuracyCard({
+          +  required final String name,
+          +  required final double? accuracy,
+          +  required final bool isUser,
+          +}) extends StatelessWidget {
+          +  @override
+          +  Widget build(BuildContext context) {
+          +    final textTheme = TextTheme.of(context);
+          +    final colors = ColorScheme.of(context);
+          +    return Card(
+          +      color: isUser ? colors.primaryContainer : null,
+          +      child: Padding(
+          +        padding: const EdgeInsets.all(12),
+          +        child: Column(
+          +          children: [
+          +            Text(name, maxLines: 1, overflow: .ellipsis, style: textTheme.bodyMedium),
+          +            const SizedBox(height: 4),
+          +            Text(
+          +              accuracy == null ? '—' : '${accuracy.toStringAsFixed(1)}%',
+          +              style: textTheme.headlineSmall?.copyWith(fontWeight: .bold),
+          +            ),
+          +            Text('Accuracy', style: textTheme.bodySmall),
+          +          ],
+          +        ),
+          +      ),
+          +    );
+          +  }
+          +}
+          +
+          +class const _CoachCard({
+          +  required final ReviewMove move,
+          +  required final VoidCallback? onTryBest,
+          +}) extends StatelessWidget {
+          +  @override
+          +  Widget build(BuildContext context) {
+          +    final moveClass = move.moveClass;
+          +    final languageCode = Localizations.localeOf(context).languageCode;
+          +    final textTheme = TextTheme.of(context);
+          +    return Card(
+          +      child: Padding(
+          +        padding: const EdgeInsets.all(12),
+          +        child: Column(
+          +          crossAxisAlignment: .start,
+          +          children: [
+          +            Row(
+          +              children: [
+          +                if (moveClass != null) ...[
+          +                  MoveClassBadge(moveClass: moveClass, size: 24),
+          +                  const SizedBox(width: 8),
+          +                ],
+          +                Expanded(
+          +                  child: Text(
+          +                    '${move.numberedSan}'
+          +                    '${moveClass == null ? '' : ' · ${moveClass.label(languageCode)}'}',
+          +                    style: textTheme.titleSmall?.copyWith(color: moveClass?.color),
+          +                  ),
+          +                ),
+          +              ],
+          +            ),
+          +            const SizedBox(height: 8),
+          +            Text(explainMove(move)),
+          +            if (onTryBest != null && (move.moveClass?.isError ?? false)) ...[
+          +              const SizedBox(height: 8),
+          +              OutlinedButton.icon(
+          +                onPressed: onTryBest,
+          +                icon: const Icon(Icons.lightbulb_outline),
+          +                label: const Text('Try the best move'),
+          +              ),
+          +            ],
+          +          ],
+          +        ),
+          +      ),
+          +    );
+          +  }
+          +}
+          +
+          +class const _KeyMistakes({
+          +  required final GameReview review,
+          +  required final Side side,
+          +  required final void Function(UciPath) onJump,
+          +}) extends StatelessWidget {
+          +  @override
+          +  Widget build(BuildContext context) {
+          +    final mistakes = review.keyMistakes(side);
+          +    final languageCode = Localizations.localeOf(context).languageCode;
+          +    final textTheme = TextTheme.of(context);
+          +    if (mistakes.isEmpty) {
+          +      return review.isComplete
+          +          ? Padding(
+          +              padding: const EdgeInsets.only(top: 16),
+          +              child: Text('No mistakes found for you in this game. Well played!'),
+          +            )
+          +          : const SizedBox.shrink();
+          +    }
+          +    return Column(
+          +      crossAxisAlignment: .start,
+          +      children: [
+          +        const SizedBox(height: 16),
+          +        Text('Learn from your mistakes', style: textTheme.titleSmall),
+          +        for (final move in mistakes)
+          +          ListTile(
+          +            contentPadding: EdgeInsets.zero,
+          +            leading: MoveClassBadge(moveClass: move.moveClass!, size: 28),
+          +            title: Text(
+          +              '${move.numberedSan} · ${move.moveClass!.label(languageCode)}',
+          +              style: TextStyle(color: move.moveClass!.color),
+          +            ),
+          +            subtitle: Text(
+          +              move.bestSan == null
+          +                  ? 'Lost ${(move.loss ?? 0).round()}% winning chances'
+          +                  : 'Lost ${(move.loss ?? 0).round()}% · best was ${move.bestSan}',
+          +            ),
+          +            trailing: const Icon(Icons.chevron_right),
+          +            onTap: () => onJump(move.path),
+          +          ),
+          +      ],
+          +    );
+          +  }
+          +}
+          +
+          +/// The evolution of the winning chances of white during the game.
+          +class const _EvalGraph({
+          +  required final GameReview review,
+          +  required final int? currentIndex,
+          +  required final void Function(int) onJump,
+          +}) extends StatelessWidget {
+          +  @override
+          +  Widget build(BuildContext context) {
+          +    final colors = ColorScheme.of(context);
+          +    return LayoutBuilder(
+          +      builder: (context, constraints) {
+          +        final count = review.whiteWinPercents.length;
+          +        return GestureDetector(
+          +          behavior: .opaque,
+          +          onTapDown: (details) {
+          +            if (count < 2) return;
+          +            final index = (details.localPosition.dx / constraints.maxWidth * (count - 1)).round();
+          +            onJump(math.min(count - 1, math.max(0, index)));
+          +          },
+          +          child: CustomPaint(
+          +            size: Size(constraints.maxWidth, constraints.maxHeight),
+          +            painter: _EvalGraphPainter(
+          +              review: review,
+          +              currentIndex: currentIndex,
+          +              whiteColor: colors.surface == Colors.white ? Colors.grey.shade200 : Colors.white,
+          +              blackColor: const Color(0xFF3A3A3A),
+          +              lineColor: colors.primary,
+          +            ),
+          +          ),
+          +        );
+          +      },
+          +    );
+          +  }
+          +}
+          +
+          +class _EvalGraphPainter({
+          +  required final GameReview review,
+          +  required final int? currentIndex,
+          +  required final Color whiteColor,
+          +  required final Color blackColor,
+          +  required final Color lineColor,
+          +}) extends CustomPainter {
+          +  @override
+          +  void paint(Canvas canvas, Size size) {
+          +    final wins = review.whiteWinPercents;
+          +    final count = wins.length;
+          +    canvas.drawRect(Offset.zero & size, Paint()..color = blackColor);
+          +    if (count < 2) return;
+          +
+          +    final dx = size.width / (count - 1);
+          +    double yOf(double win) => size.height * (1 - win / 100);
+          +
+          +    // The area under the curve is white's advantage.
+          +    final area = Path()..moveTo(0, size.height);
+          +    double last = 50;
+          +    for (var i = 0; i < count; i++) {
+          +      last = wins[i] ?? last;
+          +      area.lineTo(i * dx, yOf(last));
+          +    }
+          +    area
+          +      ..lineTo(size.width, size.height)
+          +      ..close();
+          +    canvas.drawPath(area, Paint()..color = whiteColor);
+          +
+          +    canvas.drawLine(
+          +      Offset(0, size.height / 2),
+          +      Offset(size.width, size.height / 2),
+          +      Paint()
+          +        ..color = lineColor.withValues(alpha: 0.5)
+          +        ..strokeWidth = 1,
+          +    );
+          +
+          +    // The errors are marked with the color of their classification.
+          +    for (final move in review.moves) {
+          +      final moveClass = move.moveClass;
+          +      if (moveClass == null || !moveClass.isError || move.index >= count) continue;
+          +      final win = wins[move.index];
+          +      if (win == null) continue;
+          +      canvas.drawCircle(Offset(move.index * dx, yOf(win)), 3, Paint()..color = moveClass.color);
+          +    }
+          +
+          +    if (currentIndex != null && currentIndex < count) {
+          +      canvas.drawLine(
+          +        Offset(currentIndex * dx, 0),
+          +        Offset(currentIndex * dx, size.height),
+          +        Paint()
+          +          ..color = lineColor
+          +          ..strokeWidth = 2,
+          +      );
+          +    }
+          +  }
+          +
+          +  @override
+          +  bool shouldRepaint(_EvalGraphPainter oldDelegate) => true;
+          +}
+          diff --git a/lib/src/view/kashf/kashf_home_screen.dart b/lib/src/view/kashf/kashf_home_screen.dart
+          new file mode 100644
+          index 0000000..b117ae0
+          --- /dev/null
+          +++ b/lib/src/view/kashf/kashf_home_screen.dart
+          @@ -0,0 +1,207 @@
+          +import 'package:dartchess/dartchess.dart';
+          +import 'package:flutter_riverpod/flutter_riverpod.dart';
+          +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
+          +import 'package:lichess_mobile/src/model/common/chess.dart';
+          +import 'package:lichess_mobile/src/model/common/id.dart';
+          +import 'package:lichess_mobile/src/model/kashf/kashf_games.dart';
+          +import 'package:lichess_mobile/src/view/analysis/analysis_screen.dart';
+          +import 'package:material_ui/material_ui.dart';
+          +
+          +/// The home screen of DepthLine: the games of the user from Lichess and chess.com.
+          +class const KashfHomeScreen({super.key}) extends ConsumerStatefulWidget {
+          +  @override
+          +  ConsumerState<KashfHomeScreen> createState() => _KashfHomeScreenState();
+          +}
+          +
+          +class _KashfHomeScreenState extends ConsumerState<KashfHomeScreen> {
+          +  KashfSite? _filter;
+          +
+          +  Future<void> _editUsernames() async {
+          +    final current = ref.read(kashfUsernamesProvider);
+          +    final lichess = TextEditingController(text: current.lichess);
+          +    final chesscom = TextEditingController(text: current.chesscom);
+          +    final saved = await showDialog<bool>(
+          +      context: context,
+          +      builder: (context) => AlertDialog(
+          +        title: const Text('Your accounts'),
+          +        content: Column(
+          +          mainAxisSize: .min,
+          +          children: [
+          +            TextField(
+          +              controller: lichess,
+          +              autocorrect: false,
+          +              decoration: const InputDecoration(labelText: 'Lichess username'),
+          +            ),
+          +            const SizedBox(height: 12),
+          +            TextField(
+          +              controller: chesscom,
+          +              autocorrect: false,
+          +              decoration: const InputDecoration(labelText: 'chess.com username'),
+          +            ),
+          +          ],
+          +        ),
+          +        actions: [
+          +          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          +          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+          +        ],
+          +      ),
+          +    );
+          +    if (saved == true) {
+          +      await ref
+          +          .read(kashfUsernamesProvider.notifier)
+          +          .save(lichess: lichess.text, chesscom: chesscom.text);
+          +    }
+          +    lichess.dispose();
+          +    chesscom.dispose();
+          +  }
+          +
+          +  void _open(KashfGame game) {
+          +    final AnalysisOptions options = game.lichessId != null
+          +        ? AnalysisOptions.archivedGame(orientation: game.userSide, gameId: game.lichessId!)
+          +        : AnalysisOptions.pgn(
+          +            id: StringId('chesscom_${game.id}'),
+          +            orientation: game.userSide,
+          +            pgn: game.pgn!,
+          +            isComputerAnalysisAllowed: true,
+          +            variant: Variant.standard,
+          +          );
+          +    Navigator.of(context).push(AnalysisScreen.buildRoute(options));
+          +  }
+          +
+          +  @override
+          +  Widget build(BuildContext context) {
+          +    final names = ref.watch(kashfUsernamesProvider);
+          +    final hasNames = names.lichess.isNotEmpty || names.chesscom.isNotEmpty;
+          +    final games = ref.watch(kashfGamesProvider);
+          +
+          +    return Scaffold(
+          +      appBar: AppBar(
+          +        title: const Text('DepthLine'),
+          +        actions: [
+          +          IconButton(
+          +            tooltip: 'Accounts',
+          +            icon: const Icon(Icons.manage_accounts),
+          +            onPressed: _editUsernames,
+          +          ),
+          +          if (hasNames)
+          +            IconButton(
+          +              tooltip: 'Refresh',
+          +              icon: const Icon(Icons.refresh),
+          +              onPressed: () => ref.invalidate(kashfGamesProvider),
+          +            ),
+          +        ],
+          +      ),
+          +      body: !hasNames
+          +          ? Center(
+          +              child: Padding(
+          +                padding: const EdgeInsets.all(24),
+          +                child: Column(
+          +                  mainAxisSize: .min,
+          +                  children: [
+          +                    const Text(
+          +                      'Enter your Lichess and chess.com usernames to review your games.',
+          +                      textAlign: .center,
+          +                    ),
+          +                    const SizedBox(height: 16),
+          +                    FilledButton(onPressed: _editUsernames, child: const Text('Add accounts')),
+          +                  ],
+          +                ),
+          +              ),
+          +            )
+          +          : switch (games) {
+          +              AsyncData(:final value) => _GameList(
+          +                result: value,
+          +                filter: _filter,
+          +                onFilter: (site) => setState(() => _filter = site),
+          +                onOpen: _open,
+          +                onRefresh: () async {
+          +                  await ref.refresh(kashfGamesProvider.future);
+          +                },
+          +              ),
+          +              AsyncError() => Center(
+          +                child: FilledButton(
+          +                  onPressed: () => ref.invalidate(kashfGamesProvider),
+          +                  child: const Text('Could not load games. Retry'),
+          +                ),
+          +              ),
+          +              _ => const Center(child: CircularProgressIndicator()),
+          +            },
+          +    );
+          +  }
+          +}
+          +
+          +class const _GameList({
+          +  required final KashfGamesResult result,
+          +  required final KashfSite? filter,
+          +  required final void Function(KashfSite?) onFilter,
+          +  required final void Function(KashfGame) onOpen,
+          +  required final Future<void> Function() onRefresh,
+          +}) extends StatelessWidget {
+          +  @override
+          +  Widget build(BuildContext context) {
+          +    final games = result.games.where((g) => filter == null || g.site == filter).toList();
+          +
+          +    return RefreshIndicator(
+          +      onRefresh: onRefresh,
+          +      child: ListView(
+          +        children: [
+          +          Padding(
+          +            padding: const EdgeInsets.symmetric(horizontal: 12),
+          +            child: Wrap(
+          +              spacing: 8,
+          +              children: [
+          +                ChoiceChip(
+          +                  label: const Text('All'),
+          +                  selected: filter == null,
+          +                  onSelected: (_) => onFilter(null),
+          +                ),
+          +                ChoiceChip(
+          +                  label: const Text('Lichess'),
+          +                  selected: filter == KashfSite.lichess,
+          +                  onSelected: (_) => onFilter(KashfSite.lichess),
+          +                ),
+          +                ChoiceChip(
+          +                  label: const Text('chess.com'),
+          +                  selected: filter == KashfSite.chesscom,
+          +                  onSelected: (_) => onFilter(KashfSite.chesscom),
+          +                ),
+          +              ],
+          +            ),
+          +          ),
+          +          for (final error in result.errors)
+          +            ListTile(
+          +              dense: true,
+          +              leading: const Icon(Icons.warning_amber),
+          +              title: Text(error),
+          +            ),
+          +          if (games.isEmpty && result.errors.isEmpty)
+          +            const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('No games found'))),
+          +          for (final game in games)
+          +            ListTile(
+          +              leading: Icon(switch (game.userOutcome) {
+          +                1 => Icons.add_circle,
+          +                -1 => Icons.remove_circle,
+          +                _ => Icons.drag_handle,
+          +              }, color: switch (game.userOutcome) {
+          +                1 => Colors.green,
+          +                -1 => Colors.red,
+          +                _ => Colors.grey,
+          +              }),
+          +              title: Text(
+          +                '${game.white}${game.whiteRating != null ? ' (${game.whiteRating})' : ''}'
+          +                ' - ${game.black}${game.blackRating != null ? ' (${game.blackRating})' : ''}',
+          +                maxLines: 1,
+          +                overflow: .ellipsis,
+          +              ),
+          +              subtitle: Text(
+          +                '${game.site == KashfSite.lichess ? 'Lichess' : 'chess.com'} · ${game.speed}'
+          +                ' · ${game.result} · ${game.playedAt.toLocal().toString().substring(0, 10)}',
+          +              ),
+          +              trailing: const Icon(Icons.chevron_right),
+          +              onTap: () => onOpen(game),
+          +            ),
+          +        ],
+          +      ),
+          +    );
+          +  }
+          +}
           diff --git a/lib/src/widgets/move_class.dart b/lib/src/widgets/move_class.dart
           new file mode 100644
           index 0000000..728c1d6
@@ -1590,9 +3079,12 @@ jobs:
           lib/src/model/engine/evaluation_mixin.dart
           lib/src/model/analysis/analysis_controller.dart
           lib/src/view/analysis
+          lib/src/view/kashf
+          lib/src/model/kashf
+          lib/src/app.dart
 
       # The APK needs a signing key. This one is generated here, so the APK is signed with a key
-      # that is not the official Lichess key (uninstall the official app before installing it).
+      # that is not the official Lichess key (DepthLine has its own package name, so it installs beside the official app).
       - name: Create a signing key
         working-directory: src/android
         run: |
@@ -1608,14 +3100,14 @@ jobs:
       - name: Build the APK
         working-directory: src
         run: >
-          flutter build apk --release
+          flutter build apk --release -t lib/main_fdroid.dart
           --dart-define=LICHESS_HOST=lichess.org
           --dart-define=LICHESS_WS_HOST=socket.lichess.org
 
       - name: Upload the APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: lichess-classification-apk
+          name: depthline-apk
           path: src/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
