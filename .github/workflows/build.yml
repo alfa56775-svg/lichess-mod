@@ -190,6 +190,369 @@ jobs:
           +      android:strokeLineCap="round"
           +      android:pathData="M68,68L86,86"/>
            </vector>
+          diff --git a/android/app/src/main/res/drawable-nodpi/ic_launcher_art.webp b/android/app/src/main/res/drawable-nodpi/ic_launcher_art.webp
+          new file mode 100644
+          index 0000000000000000000000000000000000000000..97e8bb91b746343c40a6fc7cf25455a37fe38b46
+          GIT binary patch
+          literal 18364
+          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
+          X0000000000000sY0000000000k9!(c
+
+          literal 0
+          HcmV?d00001
+
           diff --git a/android/app/src/main/res/drawable/animated_logo.xml b/android/app/src/main/res/drawable/animated_logo.xml
           index 9396983..33d476d 100644
           --- a/android/app/src/main/res/drawable/animated_logo.xml
@@ -324,15 +687,39 @@ jobs:
           +      android:strokeLineCap="round"
           +      android:pathData="M68,68L86,86"/>
           +</vector>
+          diff --git a/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml b/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          index 0b0d585..82abf00 100644
+          --- a/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          +++ b/android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          @@ -1,6 +1,5 @@
+           <?xml version="1.0" encoding="utf-8"?>
+           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+               <background android:drawable="@color/ic_launcher_background"/>
+          -    <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          -    <monochrome android:drawable="@drawable/ic_launcher_foreground"/>
+          +    <foreground android:drawable="@drawable/ic_launcher_art"/>
+           </adaptive-icon>
+          diff --git a/android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml b/android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+          index 0b0d585..82abf00 100644
+          --- a/android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+          +++ b/android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+          @@ -1,6 +1,5 @@
+           <?xml version="1.0" encoding="utf-8"?>
+           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+               <background android:drawable="@color/ic_launcher_background"/>
+          -    <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          -    <monochrome android:drawable="@drawable/ic_launcher_foreground"/>
+          +    <foreground android:drawable="@drawable/ic_launcher_art"/>
+           </adaptive-icon>
           diff --git a/android/app/src/main/res/values/colors.xml b/android/app/src/main/res/values/colors.xml
-          index 7e54adc..1f27382 100644
+          index 7e54adc..08b755f 100644
           --- a/android/app/src/main/res/values/colors.xml
           +++ b/android/app/src/main/res/values/colors.xml
           @@ -1,6 +1,6 @@
            <?xml version="1.0" encoding="utf-8"?>
            <resources>
           -    <color name="ic_launcher_background">#131416</color>
-          +    <color name="ic_launcher_background">#0E2A2F</color>
+          +    <color name="ic_launcher_background">#05030A</color>
                <color name="bg_splash">#FFFFFF</color>
                <color name="ic_splash">#000000</color>
                <color name="ic_splash_grey">#AAAAAA</color>
@@ -1070,7 +1457,7 @@ jobs:
           +/// token is sent as is.
           +String signBearerToken(String token) => token;
           diff --git a/lib/src/model/engine/evaluation_mixin.dart b/lib/src/model/engine/evaluation_mixin.dart
-          index deb7ddc..c3fac72 100644
+          index deb7ddc..61074b5 100644
           --- a/lib/src/model/engine/evaluation_mixin.dart
           +++ b/lib/src/model/engine/evaluation_mixin.dart
           @@ -5,6 +5,7 @@ import 'package:deep_pick/deep_pick.dart';
@@ -1107,16 +1494,19 @@ jobs:
            /// Interface for Notifiers's State that uses [EngineEvaluationMixin].
            mixin EvaluationMixinState<State extends EvaluationMixinState<State>> {
              /// Returns `true` if the engine evaluation is available (for both local and cloud).
-          @@ -134,6 +147,8 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -134,6 +147,11 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                ref.onDispose(() {
                  _evalRequestDebounce.cancel();
                  _localEngineAfterDelayDebounce.cancel();
           +      _searchToken++;
           +      _searchSubscription?.cancel();
+          +      _searchDoneSubscription?.cancel();
+          +      _progressDebounce.cancel();
+          +      _focusDebounce.cancel();
                  _engineEvalSubscription?.cancel();
                  _socketSubscription?.cancel();
                  // Letting go of the evaluator disposes it, which releases the engine; the grace window is
-          @@ -193,6 +208,7 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -193,6 +211,7 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                // clear all saved evals since the number of eval lines has changed
                positionTree.updateAll((node) => node.eval = null);
                onCurrentPathEvalChanged(false);
@@ -1124,7 +1514,7 @@ jobs:
 
                _evaluationPreferencesNotifier.setNumEvalLines(numEvalLines);
 
-          @@ -232,6 +248,15 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -232,6 +251,15 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
              void requestEval({bool goDeeper = false}) {
                if (!state.requireValue.isEngineAvailable(evaluationPrefs)) return;
 
@@ -1140,7 +1530,7 @@ jobs:
                final delayLocalEngine =
                    state.requireValue.alwaysRequestCloudEval &&
                    evaluationPrefs.engineSearchTime != kMaxEngineSearchTime;
-          @@ -406,4 +431,289 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
+          @@ -406,4 +434,329 @@ mixin EngineEvaluationMixin<T extends EvaluationMixinState<T>> on AnyNotifier<As
                  }
                });
              }
@@ -1155,6 +1545,10 @@ jobs:
           +
           +  int _searchToken = 0;
           +  StreamSubscription<EvalResult>? _searchSubscription;
+          +  StreamSubscription<(EvalWork, LocalEval?)>? _searchDoneSubscription;
+          +  final _progressDebounce = Debouncer(const Duration(milliseconds: 400));
+          +  final _focusDebounce = Debouncer(const Duration(milliseconds: 150));
+          +  DateTime? _lastFocusStart;
           +  Completer<void>? _searchCompleter;
           +  int _cloudMisses = 0;
           +
@@ -1203,9 +1597,22 @@ jobs:
           +  void _cancelSearch() {
           +    _searchSubscription?.cancel();
           +    _searchSubscription = null;
+          +    _searchDoneSubscription?.cancel();
+          +    _searchDoneSubscription = null;
           +    final completer = _searchCompleter;
           +    if (completer != null && !completer.isCompleted) completer.complete();
           +    _searchCompleter = null;
+          +  }
+          +
+          +  /// Refreshes what shows the evaluation of the position the user is looking at right away, and the
+          +  /// views of the whole tree (the classifications) a little later: rebuilding them for every
+          +  /// answer of the engine makes the browsing of the moves heavy.
+          +  void _notifyProgress() {
+          +    if (!ref.mounted) return;
+          +    onCurrentPathEvalChanged(true);
+          +    _progressDebounce(() {
+          +      if (ref.mounted) onMainlineReviewProgress();
+          +    });
           +  }
           +
           +  /// Searches the position at [path] and completes when the search is over or cancelled.
@@ -1233,42 +1640,52 @@ jobs:
           +
           +    final completer = Completer<void>();
           +    _searchSubscription?.cancel();
+          +    _searchDoneSubscription?.cancel();
           +    _searchCompleter = completer;
           +    final startedAt = DateTime.now();
           +    var storedFirst = false;
           +    var nextCheckpoint = 0;
           +    ClientEval? latest;
           +    // Safety net in case the end of the search is not signaled.
-          +    final safety = Timer(time + const Duration(seconds: 4), () {
+          +    final safety = Timer(time + const Duration(seconds: 3), () {
           +      if (!completer.isCompleted) completer.complete();
           +    });
           +
-          +    _searchSubscription = _evaluator
-          +        .evaluate(work)
-          +        .listen(
-          +          (event) {
-          +            final (evalWork, eval) = event;
-          +            latest = eval;
-          +            if (checkpoints.isEmpty) return;
-          +            final elapsed = DateTime.now().difference(startedAt);
-          +            final isDue =
-          +                !storedFirst ||
-          +                (nextCheckpoint < checkpoints.length && elapsed >= checkpoints[nextCheckpoint]);
-          +            if (!isDue) return;
-          +            if (storedFirst) {
-          +              nextCheckpoint++;
-          +            } else {
-          +              storedFirst = true;
-          +            }
-          +            _storeReviewEval(evalWork.path!, eval);
-          +            if (notify) onMainlineReviewProgress();
-          +          },
-          +          onDone: () {
-          +            final last = latest;
-          +            if (last != null) _storeReviewEval(path, last);
-          +            if (!completer.isCompleted) completer.complete();
-          +          },
-          +        );
+          +    void finish(ClientEval? last) {
+          +      if (completer.isCompleted) return;
+          +      final eval = last ?? latest;
+          +      if (eval != null) _storeReviewEval(path, eval);
+          +      completer.complete();
+          +    }
+          +
+          +    _searchSubscription = _evaluator.evalStream
+          +        .where((result) => result.$1 == work)
+          +        .listen((event) {
+          +          final (evalWork, eval) = event;
+          +          latest = eval;
+          +          if (checkpoints.isEmpty) return;
+          +          final elapsed = DateTime.now().difference(startedAt);
+          +          final isDue =
+          +              !storedFirst ||
+          +              (nextCheckpoint < checkpoints.length && elapsed >= checkpoints[nextCheckpoint]);
+          +          if (!isDue) return;
+          +          if (storedFirst) {
+          +            nextCheckpoint++;
+          +          } else {
+          +            storedFirst = true;
+          +          }
+          +          _storeReviewEval(evalWork.path!, eval);
+          +          if (notify) _notifyProgress();
+          +        });
+          +    _searchDoneSubscription = _evaluator.doneStream
+          +        .where((event) => event.$1 == work)
+          +        .listen((event) {
+          +          finish(event.$2);
+          +          if (notify) _notifyProgress();
+          +        });
+          +
+          +    // Starts the search once the listeners are in place.
+          +    _evaluator.evaluate(work);
           +
           +    return completer.future.whenComplete(safety.cancel);
           +  }
@@ -1284,6 +1701,19 @@ jobs:
           +    if (node == null || node.position.isGameOver) return;
           +    // The results of the analysis of the whole game are final.
           +    if (reviewStatus == ReviewStatus.done && node.eval != null) return;
+          +
+          +    // The first position is searched without any delay; when the user is stepping quickly through
+          +    // the moves, only the one they stop on is.
+          +    final now = DateTime.now();
+          +    final lastStart = _lastFocusStart;
+          +    _lastFocusStart = now;
+          +    if (lastStart != null && now.difference(lastStart) < const Duration(milliseconds: 250)) {
+          +      _focusDebounce(() {
+          +        if (ref.mounted) _runFocusChain(path);
+          +      });
+          +      return;
+          +    }
+          +    _focusDebounce.cancel();
           +    _runFocusChain(path);
           +  }
           +
@@ -1430,6 +1860,51 @@ jobs:
           +    _startFocusSearch();
           +  }
            }
+          diff --git a/lib/src/model/engine/position_evaluator.dart b/lib/src/model/engine/position_evaluator.dart
+          index f517762..8fcffc3 100644
+          --- a/lib/src/model/engine/position_evaluator.dart
+          +++ b/lib/src/model/engine/position_evaluator.dart
+          @@ -204,6 +204,14 @@ class PositionEvaluator(
+
+             final _evalController = StreamController<EvalResult>.broadcast();
+
+          +  final _doneController = StreamController<(EvalWork, LocalEval?)>.broadcast();
+          +
+          +  /// Emits when the engine has given its last word on a search, with the final evaluation of the
+          +  /// search if there is one.
+          +  ///
+          +  /// [evalStream] never completes, so this is how to wait for the end of a search.
+          +  Stream<(EvalWork, LocalEval?)> get doneStream => _doneController.stream;
+          +
+             /// Stream of evaluation results tagged with their [EvalWork].
+             ///
+             /// Listeners should filter results by comparing the Work to their own request
+          @@ -523,7 +531,16 @@ class PositionEvaluator(
+               _currentSearch = search;
+
+               search.infos.listen((info) => _onSearchInfo(work, search, info));
+          -    unawaited(search.bestMove.then((_) => _onEvalSearchDone(work, search)));
+          +    unawaited(
+          +      search.bestMove.then((_) {
+          +        _onEvalSearchDone(work, search);
+          +        if (!_doneController.isClosed) {
+          +          _doneController.add((work, identical(_accumulatingFor, search) ? _currentEval : null));
+          +        }
+          +      }, onError: (Object _) {
+          +        if (!_doneController.isClosed) _doneController.add((work, null));
+          +      }),
+          +    );
+             }
+
+             SearchRequest _searchRequestFor(EvalWork work) {
+          @@ -735,6 +752,7 @@ class PositionEvaluator(
+               _cancelEvalThrottle();
+               _releaseEngine();
+               _evalController.close();
+          +    _doneController.close();
+             }
+           }
+
           diff --git a/lib/src/model/game/game_repository.dart b/lib/src/model/game/game_repository.dart
           index 0686830..77c4131 100644
           --- a/lib/src/model/game/game_repository.dart
@@ -1462,10 +1937,10 @@ jobs:
                      (value) => value
           diff --git a/lib/src/model/kashf/game_review.dart b/lib/src/model/kashf/game_review.dart
           new file mode 100644
-          index 0000000..0e56a48
+          index 0000000..c5083b7
           --- /dev/null
           +++ b/lib/src/model/kashf/game_review.dart
-          @@ -0,0 +1,251 @@
+          @@ -0,0 +1,321 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
@@ -1667,6 +2142,76 @@ jobs:
           +    blackAccuracy: gameAccuracy(Side.black),
           +    evaluated: rawWins.where((w) => w != null).length,
           +    total: rawWins.length,
+          +  );
+          +}
+          +
+          +/// The review of the single move that ends at [path], from the evaluations known so far.
+          +///
+          +/// Cheaper than [reviewMainline] when only one move is looked at, and works for the moves of a
+          +/// variation too.
+          +ReviewMove? reviewMoveAt(ViewNode root, UciPath path) {
+          +  final branches = root.branchesOn(path).toList(growable: false);
+          +  if (branches.isEmpty) return null;
+          +  final branch = branches.last;
+          +  final parent = branches.length >= 2 ? branches[branches.length - 2] : root;
+          +  final ViewNode? grandparent = branches.length >= 3
+          +      ? branches[branches.length - 3]
+          +      : (branches.length == 2 ? root : null);
+          +
+          +  final side = parent.position.turn;
+          +  final whiteBefore = _whiteWinPercent(parent) ?? (branches.length == 1 ? 50.0 : null);
+          +  final whiteAfter = _whiteWinPercent(branch);
+          +  final winBefore = whiteBefore == null
+          +      ? null
+          +      : (side == Side.white ? whiteBefore : 100 - whiteBefore);
+          +  final winAfter = whiteAfter == null ? null : (side == Side.white ? whiteAfter : 100 - whiteAfter);
+          +
+          +  return _buildMove(
+          +    index: branches.length,
+          +    parent: parent,
+          +    grandparent: grandparent,
+          +    branch: branch,
+          +    path: path,
+          +    parentPath: path.penultimate,
+          +    winBefore: winBefore,
+          +    winAfter: winAfter,
+          +  );
+          +}
+          +
+          +ReviewMove _buildMove({
+          +  required int index,
+          +  required ViewNode parent,
+          +  required ViewNode? grandparent,
+          +  required ViewBranch branch,
+          +  required UciPath path,
+          +  required UciPath parentPath,
+          +  required double? winBefore,
+          +  required double? winAfter,
+          +}) {
+          +  final best = parent.eval?.bestMove;
+          +  String? bestSan;
+          +  if (best != null) {
+          +    try {
+          +      if (parent.position.isLegal(best)) bestSan = parent.position.makeSan(best).$2;
+          +    } catch (_) {
+          +      bestSan = null;
+          +    }
+          +  }
+          +  final san = branch.sanMove.san;
+          +  final eval = branch.eval;
+          +  return ReviewMove(
+          +    index: index,
+          +    side: parent.position.turn,
+          +    path: path,
+          +    parentPath: parentPath,
+          +    san: san,
+          +    moveClass: classifyMove(parent: parent, grandparent: grandparent, branch: branch),
+          +    winBefore: winBefore,
+          +    winAfter: winAfter,
+          +    accuracy: winBefore != null && winAfter != null ? moveAccuracy(winBefore, winAfter) : null,
+          +    bestMove: best,
+          +    bestSan: bestSan != null && bestSan != san ? bestSan : null,
+          +    allowsMate: eval != null && eval.mate != null && winAfter != null && winAfter <= 0.5,
           +  );
           +}
           +
@@ -2282,15 +2827,16 @@ jobs:
                        ),
           diff --git a/lib/src/view/kashf/depthline_review.dart b/lib/src/view/kashf/depthline_review.dart
           new file mode 100644
-          index 0000000..a32241b
+          index 0000000..9a9256f
           --- /dev/null
           +++ b/lib/src/view/kashf/depthline_review.dart
-          @@ -0,0 +1,438 @@
+          @@ -0,0 +1,450 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
           +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
+          +import 'package:lichess_mobile/src/model/common/node.dart';
           +import 'package:lichess_mobile/src/model/common/uci.dart';
           +import 'package:lichess_mobile/src/model/engine/evaluation_mixin.dart';
           +import 'package:lichess_mobile/src/model/kashf/game_review.dart';
@@ -2309,8 +2855,21 @@ jobs:
           +}
           +
           +class _DepthLineReviewState() extends ConsumerState<DepthLineReview> {
-          +  ReviewDepth _depth = ReviewDepth.standard;
+          +  ReviewDepth _depth = ReviewDepth.fast;
           +  bool _useCloud = true;
+          +
+          +  // The report is computed once per evaluated tree: classifying every move on each step of the
+          +  // browsing would make it heavy.
+          +  ViewNode? _reviewedRoot;
+          +  GameReview? _review;
+          +
+          +  GameReview _reviewOf(ViewNode root) {
+          +    if (!identical(_reviewedRoot, root) || _review == null) {
+          +      _reviewedRoot = root;
+          +      _review = reviewMainline(root);
+          +    }
+          +    return _review!;
+          +  }
           +
           +  @override
           +  Widget build(BuildContext context) {
@@ -2347,7 +2906,7 @@ jobs:
           +      );
           +    }
           +
-          +    final review = status == ReviewStatus.done ? reviewMainline(state.root) : null;
+          +    final review = status == ReviewStatus.done ? _reviewOf(state.root) : null;
           +    final currentMove = status == ReviewStatus.done
           +        ? review!.moves.where((m) => m.path == state.currentPath).firstOrNull
           +        : _liveMove(state);
@@ -2427,9 +2986,7 @@ jobs:
           +  /// The review of the move the user stands on, from the evaluations known so far.
           +  ReviewMove? _liveMove(AnalysisState state) {
           +    if (state.currentPath.isEmpty) return null;
-          +    return reviewMainline(
-          +      state.root,
-          +    ).moves.where((m) => m.path == state.currentPath).firstOrNull;
+          +    return reviewMoveAt(state.root, state.currentPath);
           +  }
           +}
           +
@@ -2726,16 +3283,18 @@ jobs:
           +}
           diff --git a/lib/src/view/kashf/kashf_home_screen.dart b/lib/src/view/kashf/kashf_home_screen.dart
           new file mode 100644
-          index 0000000..27283fa
+          index 0000000..ea3e4b7
           --- /dev/null
           +++ b/lib/src/view/kashf/kashf_home_screen.dart
-          @@ -0,0 +1,207 @@
+          @@ -0,0 +1,219 @@
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
           +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
           +import 'package:lichess_mobile/src/model/common/chess.dart';
           +import 'package:lichess_mobile/src/model/common/id.dart';
           +import 'package:lichess_mobile/src/model/kashf/kashf_games.dart';
           +import 'package:lichess_mobile/src/view/analysis/analysis_screen.dart';
+          +import 'package:lichess_mobile/src/view/more/import_pgn_screen.dart';
+          +import 'package:lichess_mobile/src/view/settings/settings_screen.dart';
           +import 'package:material_ui/material_ui.dart';
           +
           +/// The home screen of DepthLine: the games of the user from Lichess and chess.com.
@@ -2809,6 +3368,16 @@ jobs:
           +      appBar: AppBar(
           +        title: const Text('DepthLine'),
           +        actions: [
+          +          IconButton(
+          +            tooltip: 'Import a PGN',
+          +            icon: const Icon(Icons.content_paste),
+          +            onPressed: () => Navigator.of(context).push(ImportPgnScreen.buildRoute()),
+          +          ),
+          +          IconButton(
+          +            tooltip: 'Settings',
+          +            icon: const Icon(Icons.settings),
+          +            onPressed: () => Navigator.of(context).push(SettingsScreen.buildRoute()),
+          +          ),
           +          IconButton(
           +            tooltip: 'Accounts',
           +            icon: const Icon(Icons.manage_accounts),
