@@ -2132,10 +2132,10 @@ jobs:
                        ),
           diff --git a/lib/src/view/kashf/depthline_review.dart b/lib/src/view/kashf/depthline_review.dart
           new file mode 100644
-          index 0000000..74b845c
+          index 0000000..58ef71d
           --- /dev/null
           +++ b/lib/src/view/kashf/depthline_review.dart
-          @@ -0,0 +1,316 @@
+          @@ -0,0 +1,317 @@
           +import 'dart:math' as math;
           +
           +import 'package:dartchess/dartchess.dart';
@@ -2325,8 +2325,8 @@ jobs:
           +    final textTheme = TextTheme.of(context);
           +    if (mistakes.isEmpty) {
           +      return review.isComplete
-          +          ? Padding(
-          +              padding: const EdgeInsets.only(top: 16),
+          +          ? const Padding(
+          +              padding: EdgeInsets.only(top: 16),
           +              child: Text('No mistakes found for you in this game. Well played!'),
           +            )
           +          : const SizedBox.shrink();
@@ -2438,10 +2438,11 @@ jobs:
           +      canvas.drawCircle(Offset(move.index * dx, yOf(win)), 3, Paint()..color = moveClass.color);
           +    }
           +
-          +    if (currentIndex != null && currentIndex < count) {
+          +    final current = currentIndex;
+          +    if (current != null && current < count) {
           +      canvas.drawLine(
-          +        Offset(currentIndex * dx, 0),
-          +        Offset(currentIndex * dx, size.height),
+          +        Offset(current * dx, 0),
+          +        Offset(current * dx, size.height),
           +        Paint()
           +          ..color = lineColor
           +          ..strokeWidth = 2,
@@ -2454,11 +2455,10 @@ jobs:
           +}
           diff --git a/lib/src/view/kashf/kashf_home_screen.dart b/lib/src/view/kashf/kashf_home_screen.dart
           new file mode 100644
-          index 0000000..b117ae0
+          index 0000000..27283fa
           --- /dev/null
           +++ b/lib/src/view/kashf/kashf_home_screen.dart
           @@ -0,0 +1,207 @@
-          +import 'package:dartchess/dartchess.dart';
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
           +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
           +import 'package:lichess_mobile/src/model/common/chess.dart';
@@ -2473,7 +2473,7 @@ jobs:
           +  ConsumerState<KashfHomeScreen> createState() => _KashfHomeScreenState();
           +}
           +
-          +class _KashfHomeScreenState extends ConsumerState<KashfHomeScreen> {
+          +class _KashfHomeScreenState() extends ConsumerState<KashfHomeScreen> {
           +  KashfSite? _filter;
           +
           +  Future<void> _editUsernames() async {
@@ -2575,7 +2575,8 @@ jobs:
           +                onFilter: (site) => setState(() => _filter = site),
           +                onOpen: _open,
           +                onRefresh: () async {
-          +                  await ref.refresh(kashfGamesProvider.future);
+          +                  ref.invalidate(kashfGamesProvider);
+          +                  await ref.read(kashfGamesProvider.future);
           +                },
           +              ),
           +              AsyncError() => Center(
