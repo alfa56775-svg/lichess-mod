@@ -2828,7 +2828,7 @@ jobs:
                        // The board, its eval gauge, header and footer are one centered column, as wide as the
                        // board and the gauge, whatever the board size. The board does not span the whole
           diff --git a/lib/src/view/analysis/analysis_screen.dart b/lib/src/view/analysis/analysis_screen.dart
-          index 34b2182..bc1d1ee 100644
+          index 34b2182..0871b4f 100644
           --- a/lib/src/view/analysis/analysis_screen.dart
           +++ b/lib/src/view/analysis/analysis_screen.dart
           @@ -23,7 +23,8 @@ import 'package:lichess_mobile/src/view/analysis/board_size_toggle_button.dart';
@@ -2859,35 +2859,19 @@ jobs:
                return _Body(
                  options: widget.options,
                  controller: _tabController,
-          @@ -355,8 +356,25 @@ class const _Body({
+          @@ -350,7 +351,10 @@ class const _Body({
+                     ref.read(analysisControllerProvider(options).notifier).onFocusRegained();
+                   }
+                 },
+          -      child: AnalysisLayout(
+          +      child: Column(
+          +        children: [
+          +          if (options case ArchivedGame() || Pgn()) DepthLineOpeningLabel(options: options),
+          +          Expanded(child: AnalysisLayout(
+                   tabs: tabs,
                    tabController: controller,
                    pov: pov,
-                   sideToMove: analysisState.currentPosition.turn,
-          -        boardBuilder: (context, boardSize, borderRadius) =>
-          -            GameAnalysisBoard(options: options, boardSize: boardSize, boardRadius: borderRadius),
-          +        boardBuilder: (context, boardSize, borderRadius) {
-          +          final board = GameAnalysisBoard(
-          +            options: options,
-          +            boardSize: boardSize,
-          +            boardRadius: borderRadius,
-          +          );
-          +          if (options is! ArchivedGame && options is! Pgn) return board;
-          +          return Stack(
-          +            children: [
-          +              board,
-          +              Positioned(
-          +                top: 1,
-          +                left: 4,
-          +                right: 4,
-          +                child: DepthLineOpeningLabel(options: options),
-          +              ),
-          +            ],
-          +          );
-          +        },
-                   smallBoard: smallBoard,
-                   boardHeader: boardHeader,
-                   boardFooter: boardFooter,
-          @@ -400,27 +418,7 @@ class const _Body({
+          @@ -400,27 +404,7 @@ class const _Body({
                        },
                      ),
                      AnalysisTreeView(options),
@@ -2916,6 +2900,15 @@ jobs:
                      if (tabs.contains(AnalysisTab.moveTimes))
                        ListView(
                          children: [
+          @@ -445,6 +429,8 @@ class const _Body({
+                       ),
+                     if (options case ActiveCorrespondenceGame()) ConditionalPremoves(options),
+                   ],
+          +      )),
+          +        ],
+                 ),
+               );
+             }
           diff --git a/lib/src/view/analysis/game_analysis_board.dart b/lib/src/view/analysis/game_analysis_board.dart
           index 7fe87ff..f756d45 100644
           --- a/lib/src/view/analysis/game_analysis_board.dart
@@ -3059,10 +3052,10 @@ jobs:
                if (tablebaseRelevant && isComputerAnalysisAllowed) {
           diff --git a/lib/src/view/kashf/depthline_move_info.dart b/lib/src/view/kashf/depthline_move_info.dart
           new file mode 100644
-          index 0000000..59c3348
+          index 0000000..9ed860a
           --- /dev/null
           +++ b/lib/src/view/kashf/depthline_move_info.dart
-          @@ -0,0 +1,90 @@
+          @@ -0,0 +1,93 @@
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
           +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
           +import 'package:lichess_mobile/src/model/engine/evaluation_mixin.dart';
@@ -3087,11 +3080,12 @@ jobs:
           +        : reviewMoveAt(state.root, state.currentPath);
           +    final moveClass = move?.moveClass;
           +
-          +    if (moveClass == null) return const SizedBox.shrink();
+          +    if (moveClass == null) return const SizedBox(height: 64);
           +
           +    return Container(
           +      width: double.infinity,
-          +      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          +      height: 64,
+          +      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           +      decoration: BoxDecoration(
           +        color: colors.surfaceContainerHigh,
           +        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
@@ -3139,15 +3133,17 @@ jobs:
           +    final state = ref.watch(analysisControllerProvider(options)).requireValue;
           +    final opening = state.currentNode.opening ?? state.currentBranchOpening;
           +    if (opening == null) return const SizedBox.shrink();
-          +    return IgnorePointer(
+          +    return Container(
+          +      width: double.infinity,
+          +      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
           +      child: Text(
           +        '${opening.eco} · ${opening.name}',
           +        maxLines: 1,
           +        overflow: .ellipsis,
           +        style: TextStyle(
-          +          fontSize: 9.5,
-          +          height: 1.1,
-          +          color: ColorScheme.of(context).onSurface.withValues(alpha: 0.5),
+          +          fontSize: 11,
+          +          height: 1.2,
+          +          color: ColorScheme.of(context).onSurfaceVariant,
           +        ),
           +      ),
           +    );
@@ -4221,7 +4217,7 @@ jobs:
           +  }
           +}
           diff --git a/lib/src/widgets/pgn.dart b/lib/src/widgets/pgn.dart
-          index 2a0a303..639025a 100644
+          index 2a0a303..ff5564e 100644
           --- a/lib/src/widgets/pgn.dart
           +++ b/lib/src/widgets/pgn.dart
           @@ -3,9 +3,11 @@ import 'package:collection/collection.dart';
@@ -4278,11 +4274,11 @@ jobs:
              @override
              void initState() {
                super.initState();
-          @@ -193,6 +216,30 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+          @@ -193,6 +216,32 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
                });
              }
  
-          +  double? _lastRowOffset;
+          +  double? _lastRowKey;
           +
           +  /// Scrolls so that the row of the current move is centered, only when the move is on another row
           +  /// than the previous one, so the list stays still while moving inside a row.
@@ -4294,22 +4290,24 @@ jobs:
           +    final viewport = RenderAbstractViewport.maybeOf(object);
           +    if (viewport == null) return;
           +    final position = Scrollable.of(context).position;
+          +    // The offset of the row in the content: it doesn't depend on the height of the viewport.
+          +    final rowKey = viewport.getOffsetToReveal(object, 0.0).offset.roundToDouble();
+          +    final last = _lastRowKey;
+          +    if (last != null && (rowKey - last).abs() < 6.0) return;
+          +    _lastRowKey = rowKey;
           +    final target = viewport
           +        .getOffsetToReveal(object, 0.5)
           +        .offset
           +        .clamp(position.minScrollExtent, position.maxScrollExtent)
           +        .toDouble();
-          +    final rowOffset = target.roundToDouble();
-          +    final last = _lastRowOffset;
-          +    if (last != null && (rowOffset - last).abs() < 4.0) return;
-          +    _lastRowOffset = rowOffset;
-          +    position.animateTo(target, duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic);
+          +    if ((target - position.pixels).abs() < 2.0) return;
+          +    position.animateTo(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
           +  }
           +
              @override
              void dispose() {
                _debounce.cancel();
-          @@ -216,17 +263,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+          @@ -216,17 +265,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
                      }
                    });
                    if (oldWidget.currentPath != widget.currentPath) {
@@ -4328,7 +4326,7 @@ jobs:
                    }
                  });
                }
-          @@ -247,6 +284,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+          @@ -247,6 +286,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
                  params: (
                    shouldShowComputerAnalysis: widget.shouldShowComputerAnalysis,
                    shouldShowAnnotations: widget.shouldShowAnnotations,
@@ -4336,7 +4334,7 @@ jobs:
                    shouldShowComments: widget.shouldShowComments,
                    currentMoveKey: currentMoveKey,
                    pathToCurrentMove: pathToCurrentMove,
-          @@ -283,6 +321,9 @@ typedef _PgnTreeViewParams = ({
+          @@ -283,6 +323,9 @@ typedef _PgnTreeViewParams = ({
              /// Whether to show NAG annotations like '!' and '??'.
              bool shouldShowAnnotations,
  
@@ -4346,7 +4344,7 @@ jobs:
              /// Whether to show comments associated with the moves.
              bool shouldShowComments,
  
-          @@ -466,6 +507,7 @@ class _PgnTreeViewState() extends State<_PgnTreeView> {
+          @@ -466,6 +509,7 @@ class _PgnTreeViewState() extends State<_PgnTreeView> {
                      oldWidget.params.shouldShowComputerAnalysis != widget.params.shouldShowComputerAnalysis ||
                      oldWidget.params.shouldShowComments != widget.params.shouldShowComments ||
                      oldWidget.params.shouldShowAnnotations != widget.params.shouldShowAnnotations ||
@@ -4354,7 +4352,7 @@ jobs:
                      oldWidget.params.displayMode != widget.params.displayMode,
                );
              }
-          @@ -541,7 +583,7 @@ List<InlineSpan> _buildInlineSideLine({
+          @@ -541,7 +585,7 @@ List<InlineSpan> _buildInlineSideLine({
              ];
            }
  
@@ -4363,7 +4361,7 @@ jobs:
  
            /// The different types of lines (move sequences) that are displayed in the tree view.
            enum _LineType() {
-          @@ -611,7 +653,7 @@ class _SideLinePart(
+          @@ -611,7 +655,7 @@ class _SideLinePart(
              Widget build(BuildContext context, WidgetRef ref) {
                final textStyle = _baseTextStyle.copyWith(
                  color: _textColor(context, 0.6),
@@ -4372,7 +4370,24 @@ jobs:
                );
  
                var path = initialPath + nodes.first.id;
-          @@ -1175,13 +1217,18 @@ class const InlineMove({
+          @@ -655,7 +699,7 @@ class _SideLinePart(
+                 padding: params.displayMode == PgnTreeDisplayMode.twoColumn
+                     ? const EdgeInsets.symmetric(vertical: kCommentVerticalPadding)
+                     : EdgeInsets.zero,
+          -      child: Text.rich(TextSpan(children: moves)),
+          +      child: Text.rich(TextSpan(children: moves), textScaler: TextScaler.noScaling),
+               );
+             }
+           }
+          @@ -852,6 +896,7 @@ class const _InlineNotationMainlinePart({
+                         .flattened
+                         .toList(growable: false),
+                   ),
+          +        textScaler: TextScaler.noScaling,
+                 ),
+               );
+             }
+          @@ -1175,13 +1220,18 @@ class const InlineMove({
                final san = branch.sanMove.san.startsWith('P')
                    ? branch.sanMove.san.substring(1)
                    : branch.sanMove.san;
@@ -4396,7 +4411,7 @@ jobs:
                final ply = branch.position.ply;
  
                final eval = params.shouldShowComputerAnalysis && canShowEval
-          @@ -1229,14 +1276,27 @@ class const InlineMove({
+          @@ -1229,14 +1279,27 @@ class const InlineMove({
                            children: [
                              ?indexText,
                              TextSpan(
@@ -4432,6 +4447,13 @@ jobs:
         run: |
           git apply --ignore-whitespace --verbose ../mod.patch
           git status --short
+
+      - name: Add the chess.com pieces and boards
+        working-directory: src
+        run: |
+          git clone --depth 1 --branch v2.x https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces.git ../chesscom
+          pip install pillow || pip install --break-system-packages pillow
+          python3 tool/gen_chesscom.py ../chesscom
 
       - name: Set up JDK 17
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
