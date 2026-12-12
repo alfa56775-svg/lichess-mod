@@ -223,221 +223,183 @@ jobs:
            </vector>
           diff --git a/android/app/src/main/res/drawable-nodpi/ic_launcher_art.webp b/android/app/src/main/res/drawable-nodpi/ic_launcher_art.webp
           new file mode 100644
-          index 0000000000000000000000000000000000000000..c24f7dab42a0894adf4ca7977293cdedc29383b3
+          index 0000000000000000000000000000000000000000..a49796dfe221f56d75458d4432a5ee98ee801674
           GIT binary patch
-          literal 10962
-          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
-          A3jhEB
+          literal 9002
+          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
+          QlXhE!vHGzb@Ys$307?0@z5oCK
 
           literal 0
           HcmV?d00001
@@ -810,7 +772,7 @@ jobs:
              @override
           diff --git a/lib/src/model/analysis/move_classification.dart b/lib/src/model/analysis/move_classification.dart
           new file mode 100644
-          index 0000000..5cc3dc3
+          index 0000000..8e4f054
           --- /dev/null
           +++ b/lib/src/model/analysis/move_classification.dart
           @@ -0,0 +1,569 @@
@@ -883,7 +845,7 @@ jobs:
           +// player who moved. They follow the ones published by Chess.com for its Game Review.
           +const double _kBestLoss = 0.005;
           +const double _kExcellentLoss = 0.02;
-          +const double _kBrilliantLoss = 0.03;
+          +const double _kBrilliantLoss = 0.04;
           +const double _kGoodLoss = 0.05;
           +const double _kInaccuracyLoss = 0.10;
           +const double _kMistakeLoss = 0.20;
@@ -896,8 +858,8 @@ jobs:
           +const double _kMissMinLoss = 0.10;
           +
           +/// A "great" move is the only good move: the second best move must lose at least that much.
-          +const double _kOnlyMoveGap = 0.25;
-          +const double _kOnlyMoveGapWithOutcomeChange = 0.15;
+          +const double _kOnlyMoveGap = 0.15;
+          +const double _kOnlyMoveGapWithOutcomeChange = 0.08;
           +
           +const Map<Role, int> _kRoleValues = {
           +  Role.pawn: 1,
@@ -1168,7 +1130,7 @@ jobs:
           +  // It takes at least two lines to know whether a move is the only good one.
           +  if (secondBest == null) return false;
           +  // Nothing critical when the game is practically decided.
-          +  if (before >= 0.9 || before <= 0.05) return false;
+          +  if (before >= 0.95 || before <= 0.03) return false;
           +  // Forced or almost forced moves are not great.
           +  if (_legalMovesCount(parent.position) <= 2) return false;
           +
@@ -1198,10 +1160,10 @@ jobs:
           +  required IList<UCIMove>? otherLine,
           +}) {
           +  // The position must stay good after the sacrifice.
-          +  if (after < 0.5) return false;
+          +  if (after < 0.45) return false;
           +  // Not completely winning even without finding it: when several lines are known, it is the
           +  // second best line that tells; otherwise the evaluation of the position.
-          +  if ((secondBest ?? before) >= 0.9 || before >= 0.97) return false;
+          +  if ((secondBest ?? before) >= 0.95 || before >= 0.98) return false;
           +  // Answering a check is forced.
           +  if (parent.position.isCheck) return false;
           +
@@ -1272,7 +1234,7 @@ jobs:
           +  final mover = position.turn;
           +  final base = _materialDiff(position, mover);
           +  final next = position.playUnchecked(move);
-          +  return _exchange(next, to, mover, 6) <= base - 3;
+          +  return _exchange(next, to, mover, 6) <= base - 2;
           +}
           +
           +bool _lineLosesMaterial(Position position, IList<UCIMove>? line) {
@@ -1293,7 +1255,7 @@ jobs:
           +    // The opponent has just moved and did not capture: the material is settled.
           +    if (i.isOdd && !isCapture) settled = _materialDiff(current, mover);
           +  }
-          +  return settled != null && settled <= base - 3;
+          +  return settled != null && settled <= base - 2;
           +}
           +
           +int _materialDiff(Position position, Side side) =>
@@ -2301,10 +2263,12 @@ jobs:
           +}
           diff --git a/lib/src/model/kashf/kashf_games.dart b/lib/src/model/kashf/kashf_games.dart
           new file mode 100644
-          index 0000000..54e2ea9
+          index 0000000..920d483
           --- /dev/null
           +++ b/lib/src/model/kashf/kashf_games.dart
-          @@ -0,0 +1,215 @@
+          @@ -0,0 +1,322 @@
+          +import 'dart:convert';
+          +
           +import 'package:dartchess/dartchess.dart';
           +import 'package:fast_immutable_collections/fast_immutable_collections.dart';
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -2340,9 +2304,48 @@ jobs:
           +  /// The game id on Lichess, for the games from Lichess.
           +  required final GameId? lichessId,
           +
-          +  /// The PGN, for the games from chess.com.
+          +  /// The PGN: always for the games from chess.com, and for the games from Lichess when it could be
+          +  /// downloaded (it lets the game be opened without a connection).
           +  required final String? pgn,
           +}) {
+          +  Map<String, dynamic> toJson() => {
+          +    'site': site.name,
+          +    'id': id,
+          +    'white': white,
+          +    'black': black,
+          +    'whiteRating': whiteRating,
+          +    'blackRating': blackRating,
+          +    'result': result,
+          +    'playedAt': playedAt.millisecondsSinceEpoch,
+          +    'speed': speed,
+          +    'userSide': userSide.name,
+          +    'pgn': pgn,
+          +  };
+          +
+          +  static KashfGame? fromJson(Object? raw) {
+          +    if (raw is! Map<String, dynamic>) return null;
+          +    try {
+          +      final site = KashfSite.values.byName(raw['site'] as String);
+          +      final id = raw['id'] as String;
+          +      return KashfGame(
+          +        site: site,
+          +        id: id,
+          +        white: raw['white'] as String,
+          +        black: raw['black'] as String,
+          +        whiteRating: raw['whiteRating'] as int?,
+          +        blackRating: raw['blackRating'] as int?,
+          +        result: raw['result'] as String,
+          +        playedAt: DateTime.fromMillisecondsSinceEpoch(raw['playedAt'] as int),
+          +        speed: raw['speed'] as String,
+          +        userSide: Side.values.byName(raw['userSide'] as String),
+          +        lichessId: site == KashfSite.lichess ? GameId(id) : null,
+          +        pgn: raw['pgn'] as String?,
+          +      );
+          +    } catch (_) {
+          +      return null;
+          +    }
+          +  }
+          +
           +  /// What the result means for the user: 1 win, 0 draw, -1 loss, `null` unknown.
           +  int? get userOutcome => switch (result) {
           +    '1-0' => userSide == Side.white ? 1 : -1,
@@ -2394,9 +2397,9 @@ jobs:
           +
           +  final results = await Future.wait([
           +    if (names.lichess.isNotEmpty)
-          +      _loadSite('Lichess', () => _fetchLichess(ref, names.lichess)),
+          +      _loadSite('Lichess', names.lichess, () => _fetchLichess(ref, names.lichess)),
           +    if (names.chesscom.isNotEmpty)
-          +      _loadSite('chess.com', () => _fetchChesscom(ref, names.chesscom)),
+          +      _loadSite('chess.com', names.chesscom, () => _fetchChesscom(ref, names.chesscom)),
           +  ]);
           +
           +  final games = <KashfGame>[for (final result in results) ...result.games]
@@ -2408,16 +2411,80 @@ jobs:
           +  return (games: games.toIList(), errors: errors.toIList());
           +});
           +
-          +Future<_SiteResult> _loadSite(String label, Future<List<KashfGame>> Function() fetch) async {
+          +const _kMaxCachedGames = 30;
+          +
+          +/// Loads the games of a site; when the network fails, the games saved at the last successful
+          +/// load are shown instead.
+          +Future<_SiteResult> _loadSite(
+          +  String label,
+          +  String username,
+          +  Future<List<KashfGame>> Function() fetch,
+          +) async {
+          +  final cacheKey = 'kashf.cache.${label.toLowerCase()}';
+          +  final prefs = LichessBinding.instance.sharedPreferences;
           +  try {
-          +    return (games: await fetch(), error: null);
-          +  } on ServerException catch (e) {
-          +    final message = e.statusCode == 404
-          +        ? '$label: user not found'
-          +        : '$label: the server answered ${e.statusCode}';
-          +    return (games: <KashfGame>[], error: message);
-          +  } catch (_) {
+          +    final games = await fetch();
+          +    try {
+          +      await prefs.setString(
+          +        cacheKey,
+          +        jsonEncode({
+          +          'user': username.toLowerCase(),
+          +          'games': [for (final game in games.take(_kMaxCachedGames)) game.toJson()],
+          +        }),
+          +      );
+          +    } catch (_) {}
+          +    return (games: games, error: null);
+          +  } catch (e) {
+          +    final saved = _readCache(prefs.getString(cacheKey), username);
+          +    if (saved.isNotEmpty) {
+          +      return (games: saved, error: '$label: offline, showing the games saved earlier');
+          +    }
+          +    if (e is ServerException) {
+          +      final message = e.statusCode == 404
+          +          ? '$label: user not found'
+          +          : '$label: the server answered ${e.statusCode}';
+          +      return (games: <KashfGame>[], error: message);
+          +    }
           +    return (games: <KashfGame>[], error: '$label: could not load the games');
+          +  }
+          +}
+          +
+          +List<KashfGame> _readCache(String? raw, String username) {
+          +  if (raw == null) return const [];
+          +  try {
+          +    final json = jsonDecode(raw) as Map<String, dynamic>;
+          +    if (json['user'] != username.toLowerCase()) return const [];
+          +    return [
+          +      for (final item in json['games'] as List<dynamic>) ?KashfGame.fromJson(item),
+          +    ];
+          +  } catch (_) {
+          +    return const [];
+          +  }
+          +}
+          +
+          +/// Downloads the PGN of the latest games of [username], by game id. Best effort: an empty map when
+          +/// it fails.
+          +Future<Map<String, String>> _fetchLichessPgns(Ref ref, String username) async {
+          +  try {
+          +    final response = await ref
+          +        .read(defaultClientProvider)
+          +        .get(
+          +          lichessUri('/api/games/user/$username', {
+          +            'max': _kMaxCachedGames.toString(),
+          +            'opening': 'true',
+          +            'clocks': 'true',
+          +          }),
+          +          headers: {'Accept': 'application/x-chess-pgn'},
+          +        );
+          +    if (response.statusCode != 200) return const {};
+          +    final result = <String, String>{};
+          +    for (final chunk in response.body.split(RegExp(r'\n\s*\n(?=\[Event )'))) {
+          +      final id = RegExp(r'\[Site "https?://[^/"]+/(\w{8})').firstMatch(chunk)?.group(1);
+          +      if (id != null) result[id] = chunk.trim();
+          +    }
+          +    return result;
+          +  } catch (_) {
+          +    return const {};
           +  }
           +}
           +
@@ -2425,6 +2492,8 @@ jobs:
           +  final games = await ref
           +      .read(gameRepositoryProvider)
           +      .getUserGames(UserId.fromUserName(username), max: _kMaxGamesPerSite);
+          +
+          +  final pgns = await _fetchLichessPgns(ref, username);
           +
           +  return [
           +    for (final (:game, :pov) in games)
@@ -2445,7 +2514,7 @@ jobs:
           +          speed: _capitalize(game.speed.name),
           +          userSide: pov,
           +          lichessId: game.id,
-          +          pgn: null,
+          +          pgn: pgns[game.id.value],
           +        ),
           +  ];
           +}
@@ -2759,19 +2828,20 @@ jobs:
                        // The board, its eval gauge, header and footer are one centered column, as wide as the
                        // board and the gauge, whatever the board size. The board does not span the whole
           diff --git a/lib/src/view/analysis/analysis_screen.dart b/lib/src/view/analysis/analysis_screen.dart
-          index 34b2182..dfd2746 100644
+          index 34b2182..bc1d1ee 100644
           --- a/lib/src/view/analysis/analysis_screen.dart
           +++ b/lib/src/view/analysis/analysis_screen.dart
-          @@ -23,7 +23,7 @@ import 'package:lichess_mobile/src/view/analysis/board_size_toggle_button.dart';
+          @@ -23,7 +23,8 @@ import 'package:lichess_mobile/src/view/analysis/board_size_toggle_button.dart';
            import 'package:lichess_mobile/src/view/analysis/conditional_premoves.dart';
            import 'package:lichess_mobile/src/view/analysis/game_analysis_board.dart';
            import 'package:lichess_mobile/src/view/analysis/retro_screen.dart';
           -import 'package:lichess_mobile/src/view/analysis/server_analysis.dart';
+          +import 'package:lichess_mobile/src/view/kashf/depthline_move_info.dart';
           +import 'package:lichess_mobile/src/view/kashf/depthline_review.dart';
            import 'package:lichess_mobile/src/view/analysis/tree_view.dart';
            import 'package:lichess_mobile/src/view/engine/engine_button.dart';
            import 'package:lichess_mobile/src/view/engine/engine_gauge.dart';
-          @@ -240,7 +240,7 @@ class _TabbedBodyState() extends State<_TabbedBody> with SingleTickerProviderSta
+          @@ -240,7 +241,7 @@ class _TabbedBodyState() extends State<_TabbedBody> with SingleTickerProviderSta
                tabs = [
                  AnalysisTab.explorer,
                  AnalysisTab.moves,
@@ -2780,7 +2850,7 @@ jobs:
                  if (widget.showMoveTimes) AnalysisTab.moveTimes,
                  if (widget.options case ActiveCorrespondenceGame()) AnalysisTab.conditionalPremoves,
                ];
-          @@ -260,7 +260,7 @@ class _TabbedBodyState() extends State<_TabbedBody> with SingleTickerProviderSta
+          @@ -260,7 +261,7 @@ class _TabbedBodyState() extends State<_TabbedBody> with SingleTickerProviderSta
  
              @override
              Widget build(BuildContext context) {
@@ -2789,7 +2859,35 @@ jobs:
                return _Body(
                  options: widget.options,
                  controller: _tabController,
-          @@ -400,27 +400,7 @@ class const _Body({
+          @@ -355,8 +356,25 @@ class const _Body({
+                   tabController: controller,
+                   pov: pov,
+                   sideToMove: analysisState.currentPosition.turn,
+          -        boardBuilder: (context, boardSize, borderRadius) =>
+          -            GameAnalysisBoard(options: options, boardSize: boardSize, boardRadius: borderRadius),
+          +        boardBuilder: (context, boardSize, borderRadius) {
+          +          final board = GameAnalysisBoard(
+          +            options: options,
+          +            boardSize: boardSize,
+          +            boardRadius: borderRadius,
+          +          );
+          +          if (options is! ArchivedGame && options is! Pgn) return board;
+          +          return Stack(
+          +            children: [
+          +              board,
+          +              Positioned(
+          +                top: 1,
+          +                left: 4,
+          +                right: 4,
+          +                child: DepthLineOpeningLabel(options: options),
+          +              ),
+          +            ],
+          +          );
+          +        },
+                   smallBoard: smallBoard,
+                   boardHeader: boardHeader,
+                   boardFooter: boardFooter,
+          @@ -400,27 +418,7 @@ class const _Body({
                        },
                      ),
                      AnalysisTreeView(options),
@@ -2819,7 +2917,7 @@ jobs:
                        ListView(
                          children: [
           diff --git a/lib/src/view/analysis/game_analysis_board.dart b/lib/src/view/analysis/game_analysis_board.dart
-          index 7fe87ff..b60bada 100644
+          index 7fe87ff..f756d45 100644
           --- a/lib/src/view/analysis/game_analysis_board.dart
           +++ b/lib/src/view/analysis/game_analysis_board.dart
           @@ -3,7 +3,10 @@ import 'package:dartchess/dartchess.dart';
@@ -2833,20 +2931,25 @@ jobs:
            import 'package:lichess_mobile/src/model/engine/position_evaluator.dart';
            import 'package:lichess_mobile/src/model/settings/board_preferences.dart';
            import 'package:lichess_mobile/src/view/analysis/analysis_board.dart';
-          @@ -50,6 +53,13 @@ class _GameAnalysisBoardState()
-                 analysisState.isServerAnalysisEnabled &&
-                 analysisPrefs.showAnnotations;
+          @@ -45,10 +48,14 @@ class _GameAnalysisBoardState()
+             AnalysisPrefs get analysisPrefs => ref.watch(analysisPreferencesProvider);
  
+             @override
+          -  bool get showAnnotations =>
+          -      analysisState.isComputerAnalysisAllowed &&
+          -      analysisState.isServerAnalysisEnabled &&
+          -      analysisPrefs.showAnnotations;
+          +  bool get showAnnotations => analysisState.isComputerAnalysisAllowed;
+          +
           +  @override
           +  MoveClass? get currentMoveClass {
           +    if (analysisState.reviewStatus == ReviewStatus.running) return null;
           +    final root = analysisState.root;
           +    return root == null ? null : classifyPath(root, analysisState.currentPath);
           +  }
-          +
+ 
              @override
              void onUserMove(Move move) => ref
-                 .read(analysisControllerProvider(widget.options).notifier)
           diff --git a/lib/src/view/analysis/server_analysis.dart b/lib/src/view/analysis/server_analysis.dart
           index df88997..7740fcf 100644
           --- a/lib/src/view/analysis/server_analysis.dart
@@ -2886,18 +2989,19 @@ jobs:
                      )
                    : Column(
           diff --git a/lib/src/view/analysis/tree_view.dart b/lib/src/view/analysis/tree_view.dart
-          index 9cccfd1..d052505 100644
+          index 9cccfd1..ee9acf2 100644
           --- a/lib/src/view/analysis/tree_view.dart
           +++ b/lib/src/view/analysis/tree_view.dart
-          @@ -1,6 +1,8 @@
+          @@ -1,7 +1,9 @@
            import 'package:flutter_riverpod/flutter_riverpod.dart';
            import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
            import 'package:lichess_mobile/src/model/analysis/analysis_preferences.dart';
           +import 'package:lichess_mobile/src/model/engine/evaluation_mixin.dart';
-          +import 'package:lichess_mobile/src/view/kashf/depthline_move_info.dart';
            import 'package:lichess_mobile/src/view/game/game_result_dialog.dart';
+          +import 'package:lichess_mobile/src/view/kashf/depthline_move_info.dart';
            import 'package:lichess_mobile/src/widgets/pgn.dart';
            import 'package:lichess_mobile/src/widgets/variations_bar.dart';
+           import 'package:material_ui/material_ui.dart';
           @@ -17,7 +19,7 @@ class const AnalysisTreeView(final AnalysisOptions options) extends ConsumerWidg
                final enableServerAnalysis = !options.isLichessGameAnalysis || prefs.enableServerAnalysis;
                final currentNode =
@@ -2955,10 +3059,10 @@ jobs:
                if (tablebaseRelevant && isComputerAnalysisAllowed) {
           diff --git a/lib/src/view/kashf/depthline_move_info.dart b/lib/src/view/kashf/depthline_move_info.dart
           new file mode 100644
-          index 0000000..8ffefa6
+          index 0000000..59c3348
           --- /dev/null
           +++ b/lib/src/view/kashf/depthline_move_info.dart
-          @@ -0,0 +1,84 @@
+          @@ -0,0 +1,90 @@
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
           +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
           +import 'package:lichess_mobile/src/model/engine/evaluation_mixin.dart';
@@ -2978,13 +3082,12 @@ jobs:
           +    final colors = ColorScheme.of(context);
           +    final languageCode = Localizations.localeOf(context).languageCode;
           +
-          +    final opening = state.currentNode.opening ?? state.currentBranchOpening;
           +    final move = state.reviewStatus == ReviewStatus.running
           +        ? null
           +        : reviewMoveAt(state.root, state.currentPath);
           +    final moveClass = move?.moveClass;
           +
-          +    if (opening == null && moveClass == null) return const SizedBox.shrink();
+          +    if (moveClass == null) return const SizedBox.shrink();
           +
           +    return Container(
           +      width: double.infinity,
@@ -2997,23 +3100,7 @@ jobs:
           +        crossAxisAlignment: .start,
           +        mainAxisSize: .min,
           +        children: [
-          +          if (opening != null)
-          +            Row(
-          +              children: [
-          +                Icon(Icons.menu_book_outlined, size: 14, color: colors.onSurfaceVariant),
-          +                const SizedBox(width: 6),
-          +                Expanded(
-          +                  child: Text(
-          +                    '${opening.eco} · ${opening.name}',
-          +                    maxLines: 1,
-          +                    overflow: .ellipsis,
-          +                    style: textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
-          +                  ),
-          +                ),
-          +              ],
-          +            ),
           +          if (move != null && moveClass != null) ...[
-          +            if (opening != null) const SizedBox(height: 6),
           +            Row(
           +              crossAxisAlignment: .start,
           +              children: [
@@ -3039,6 +3126,29 @@ jobs:
           +            ),
           +          ],
           +        ],
+          +      ),
+          +    );
+          +  }
+          +}
+          +
+          +/// A tiny, faded opening name shown at the very top of the board.
+          +class const DepthLineOpeningLabel({required final AnalysisOptions options, super.key})
+          +    extends ConsumerWidget {
+          +  @override
+          +  Widget build(BuildContext context, WidgetRef ref) {
+          +    final state = ref.watch(analysisControllerProvider(options)).requireValue;
+          +    final opening = state.currentNode.opening ?? state.currentBranchOpening;
+          +    if (opening == null) return const SizedBox.shrink();
+          +    return IgnorePointer(
+          +      child: Text(
+          +        '${opening.eco} · ${opening.name}',
+          +        maxLines: 1,
+          +        overflow: .ellipsis,
+          +        style: TextStyle(
+          +          fontSize: 9.5,
+          +          height: 1.1,
+          +          color: ColorScheme.of(context).onSurface.withValues(alpha: 0.5),
+          +        ),
           +      ),
           +    );
           +  }
@@ -3501,14 +3611,15 @@ jobs:
           +}
           diff --git a/lib/src/view/kashf/kashf_home_screen.dart b/lib/src/view/kashf/kashf_home_screen.dart
           new file mode 100644
-          index 0000000..75484fb
+          index 0000000..f6c495e
           --- /dev/null
           +++ b/lib/src/view/kashf/kashf_home_screen.dart
-          @@ -0,0 +1,300 @@
+          @@ -0,0 +1,309 @@
           +import 'package:dartchess/dartchess.dart';
           +import 'package:flutter_riverpod/flutter_riverpod.dart';
           +import 'package:lichess_mobile/src/model/analysis/analysis_controller.dart';
           +import 'package:lichess_mobile/src/model/common/chess.dart';
+          +import 'package:lichess_mobile/src/network/connectivity.dart';
           +import 'package:lichess_mobile/src/model/common/id.dart';
           +import 'package:lichess_mobile/src/model/kashf/kashf_games.dart';
           +import 'package:lichess_mobile/src/view/analysis/analysis_screen.dart';
@@ -3565,7 +3676,8 @@ jobs:
           +  }
           +
           +  void _open(KashfGame game) {
-          +    final AnalysisOptions options = game.lichessId != null
+          +    final online = ref.read(isDeviceOnlineProvider);
+          +    final AnalysisOptions options = game.lichessId != null && (online || game.pgn == null)
           +        ? AnalysisOptions.archivedGame(orientation: game.userSide, gameId: game.lichessId!)
           +        : AnalysisOptions.pgn(
           +            id: StringId('chesscom_${game.id}'),
@@ -3587,6 +3699,13 @@ jobs:
           +      appBar: AppBar(
           +        title: const Text('DepthLine'),
           +        actions: [
+          +          IconButton(
+          +            tooltip: 'Analysis board',
+          +            icon: const Icon(Icons.dashboard_customize_outlined),
+          +            onPressed: () => Navigator.of(context).push(
+          +              AnalysisScreen.buildRoute(const AnalysisOptions.standalone(variant: Variant.standard)),
+          +            ),
+          +          ),
           +          IconButton(
           +            tooltip: 'Import a PGN',
           +            icon: const Icon(Icons.content_paste),
@@ -3805,6 +3924,57 @@ jobs:
           +    );
           +  }
           +}
+          diff --git a/lib/src/view/settings/settings_screen.dart b/lib/src/view/settings/settings_screen.dart
+          index 506d8bf..20761db 100644
+          --- a/lib/src/view/settings/settings_screen.dart
+          +++ b/lib/src/view/settings/settings_screen.dart
+          @@ -13,7 +13,6 @@ import 'package:lichess_mobile/src/styles/styles.dart';
+           import 'package:lichess_mobile/src/utils/l10n.dart';
+           import 'package:lichess_mobile/src/utils/l10n_context.dart';
+           import 'package:lichess_mobile/src/utils/navigation.dart';
+          -import 'package:lichess_mobile/src/view/home/home_tab_screen.dart';
+           import 'package:lichess_mobile/src/view/settings/account_preferences_screen.dart';
+           import 'package:lichess_mobile/src/view/settings/app_log_settings_screen.dart';
+           import 'package:lichess_mobile/src/view/settings/board_settings_screen.dart';
+          @@ -51,6 +50,18 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
+                 appBar: PlatformAppBar(title: Text(context.l10n.settingsSettings), largeTitle: true),
+                 body: ListView(
+                   children: [
+          +          if (authUser == null)
+          +            ListSection(
+          +              hasLeading: true,
+          +              children: [
+          +                ListTile(
+          +                  leading: const Icon(Icons.login),
+          +                  title: const Text('Log in with Lichess'),
+          +                  enabled: isOnline,
+          +                  onTap: () => ref.read(authControllerProvider.notifier).signIn(),
+          +                ),
+          +              ],
+          +            ),
+                     if (authUser != null)
+                       ListSection(
+                         hasLeading: true,
+          @@ -90,19 +101,6 @@ class const SettingsScreen({super.key}) extends ConsumerWidget {
+                             Navigator.of(context).push(ThemeSettingsScreen.buildRoute());
+                           },
+                         ),
+          -              ListTile(
+          -                leading: const Icon(Icons.app_registration),
+          -                title: Text(context.l10n.mobileSettingsHomeWidgets),
+          -                trailing: Theme.of(context).platform == TargetPlatform.iOS
+          -                    ? const CupertinoListTileChevron()
+          -                    : null,
+          -                onTap: () {
+          -                  Navigator.of(
+          -                    context,
+          -                    rootNavigator: true,
+          -                  ).push(HomeTabScreen.buildRoute(editModeEnabled: true));
+          -                },
+          -              ),
+                         ListTile(
+                           leading: const Icon(Symbols.chess_pawn),
+                           title: Text(context.l10n.mobileBoardSettings, overflow: TextOverflow.ellipsis),
           diff --git a/lib/src/widgets/move_class.dart b/lib/src/widgets/move_class.dart
           new file mode 100644
           index 0000000..728c1d6
@@ -4051,10 +4221,14 @@ jobs:
           +  }
           +}
           diff --git a/lib/src/widgets/pgn.dart b/lib/src/widgets/pgn.dart
-          index 2a0a303..4ba37a7 100644
+          index 2a0a303..639025a 100644
           --- a/lib/src/widgets/pgn.dart
           +++ b/lib/src/widgets/pgn.dart
-          @@ -6,6 +6,7 @@ import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+          @@ -3,9 +3,11 @@ import 'package:collection/collection.dart';
+           import 'package:dartchess/dartchess.dart';
+           import 'package:dynamic_system_colors/dynamic_system_colors.dart';
+           import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+          +import 'package:flutter/rendering.dart';
            import 'package:flutter/services.dart';
            import 'package:flutter_riverpod/flutter_riverpod.dart';
            import 'package:lichess_mobile/src/model/account/account_preferences.dart';
@@ -4062,7 +4236,7 @@ jobs:
            import 'package:lichess_mobile/src/model/common/node.dart';
            import 'package:lichess_mobile/src/model/common/uci.dart';
            import 'package:lichess_mobile/src/styles/lichess_colors.dart';
-          @@ -16,6 +17,8 @@ import 'package:lichess_mobile/src/utils/rate_limit.dart';
+          @@ -16,6 +18,8 @@ import 'package:lichess_mobile/src/utils/rate_limit.dart';
            import 'package:lichess_mobile/src/widgets/adaptive_bottom_sheet.dart';
            import 'package:lichess_mobile/src/widgets/feedback.dart';
            import 'package:lichess_mobile/src/widgets/list.dart';
@@ -4071,7 +4245,7 @@ jobs:
            import 'package:material_ui/material_ui.dart';
  
            const kInlineMovePadding = EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0);
-          @@ -147,6 +150,12 @@ class const DebouncedPgnTreeView({
+          @@ -147,6 +151,12 @@ class const DebouncedPgnTreeView({
              /// Whether to show NAG annotations like '!' and '??'.
              final bool shouldShowAnnotations = true,
  
@@ -4084,7 +4258,7 @@ jobs:
              /// Whether to show comments associated with the moves.
              final bool shouldShowComments = true,
  
-          @@ -170,6 +179,19 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+          @@ -170,6 +180,19 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
              /// When widget.livePath changes rapidly, we debounce the change to avoid rebuilding the whole tree on every received move.
              late UciPath? pathToLiveMove;
  
@@ -4104,7 +4278,57 @@ jobs:
              @override
              void initState() {
                super.initState();
-          @@ -247,6 +269,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+          @@ -193,6 +216,30 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+               });
+             }
+ 
+          +  double? _lastRowOffset;
+          +
+          +  /// Scrolls so that the row of the current move is centered, only when the move is on another row
+          +  /// than the previous one, so the list stays still while moving inside a row.
+          +  void _centerCurrentRow() {
+          +    final context = currentMoveKey.currentContext;
+          +    if (context == null || !context.mounted) return;
+          +    final object = context.findRenderObject();
+          +    if (object == null || !object.attached) return;
+          +    final viewport = RenderAbstractViewport.maybeOf(object);
+          +    if (viewport == null) return;
+          +    final position = Scrollable.of(context).position;
+          +    final target = viewport
+          +        .getOffsetToReveal(object, 0.5)
+          +        .offset
+          +        .clamp(position.minScrollExtent, position.maxScrollExtent)
+          +        .toDouble();
+          +    final rowOffset = target.roundToDouble();
+          +    final last = _lastRowOffset;
+          +    if (last != null && (rowOffset - last).abs() < 4.0) return;
+          +    _lastRowOffset = rowOffset;
+          +    position.animateTo(target, duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic);
+          +  }
+          +
+             @override
+             void dispose() {
+               _debounce.cancel();
+          @@ -216,17 +263,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
+                     }
+                   });
+                   if (oldWidget.currentPath != widget.currentPath) {
+          -          WidgetsBinding.instance.addPostFrameCallback((_) {
+          -            if (currentMoveKey.currentContext != null) {
+          -              Scrollable.ensureVisible(
+          -                currentMoveKey.currentContext!,
+          -                duration: const Duration(milliseconds: 200),
+          -                curve: Curves.easeIn,
+          -                alignment: 0.5,
+          -                alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+          -              );
+          -            }
+          -          });
+          +          WidgetsBinding.instance.addPostFrameCallback((_) => _centerCurrentRow());
+                   }
+                 });
+               }
+          @@ -247,6 +284,7 @@ class _DebouncedPgnTreeViewState() extends ConsumerState<DebouncedPgnTreeView> {
                  params: (
                    shouldShowComputerAnalysis: widget.shouldShowComputerAnalysis,
                    shouldShowAnnotations: widget.shouldShowAnnotations,
@@ -4112,7 +4336,7 @@ jobs:
                    shouldShowComments: widget.shouldShowComments,
                    currentMoveKey: currentMoveKey,
                    pathToCurrentMove: pathToCurrentMove,
-          @@ -283,6 +306,9 @@ typedef _PgnTreeViewParams = ({
+          @@ -283,6 +321,9 @@ typedef _PgnTreeViewParams = ({
              /// Whether to show NAG annotations like '!' and '??'.
              bool shouldShowAnnotations,
  
@@ -4122,7 +4346,7 @@ jobs:
              /// Whether to show comments associated with the moves.
              bool shouldShowComments,
  
-          @@ -466,6 +492,7 @@ class _PgnTreeViewState() extends State<_PgnTreeView> {
+          @@ -466,6 +507,7 @@ class _PgnTreeViewState() extends State<_PgnTreeView> {
                      oldWidget.params.shouldShowComputerAnalysis != widget.params.shouldShowComputerAnalysis ||
                      oldWidget.params.shouldShowComments != widget.params.shouldShowComments ||
                      oldWidget.params.shouldShowAnnotations != widget.params.shouldShowAnnotations ||
@@ -4130,16 +4354,25 @@ jobs:
                      oldWidget.params.displayMode != widget.params.displayMode,
                );
              }
-          @@ -541,7 +568,7 @@ List<InlineSpan> _buildInlineSideLine({
+          @@ -541,7 +583,7 @@ List<InlineSpan> _buildInlineSideLine({
              ];
            }
  
           -const _baseTextStyle = TextStyle(fontSize: 16.0, height: 1.5);
-          +const _baseTextStyle = TextStyle(fontSize: 14.0, height: 1.4);
+          +const _baseTextStyle = TextStyle(fontSize: 13.0, height: 1.4);
  
            /// The different types of lines (move sequences) that are displayed in the tree view.
            enum _LineType() {
-          @@ -1175,13 +1202,18 @@ class const InlineMove({
+          @@ -611,7 +653,7 @@ class _SideLinePart(
+             Widget build(BuildContext context, WidgetRef ref) {
+               final textStyle = _baseTextStyle.copyWith(
+                 color: _textColor(context, 0.6),
+          -      fontSize: _baseTextStyle.fontSize! - 1.0,
+          +      fontSize: _baseTextStyle.fontSize! - 1.5,
+               );
+ 
+               var path = initialPath + nodes.first.id;
+          @@ -1175,13 +1217,18 @@ class const InlineMove({
                final san = branch.sanMove.san.startsWith('P')
                    ? branch.sanMove.san.substring(1)
                    : branch.sanMove.san;
@@ -4163,7 +4396,7 @@ jobs:
                final ply = branch.position.ply;
  
                final eval = params.shouldShowComputerAnalysis && canShowEval
-          @@ -1229,14 +1261,27 @@ class const InlineMove({
+          @@ -1229,14 +1276,27 @@ class const InlineMove({
                            children: [
                              ?indexText,
                              TextSpan(
