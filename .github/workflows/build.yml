@@ -1396,6 +1396,12 @@ jobs:
           git apply --ignore-whitespace --verbose ../mod.patch
           git status --short
 
+      - name: Fix coach_text.dart return type
+        working-directory: src
+        run: |
+          sed -i "s/return (full: '', short: '', detail: '');/return (full: '', short: '', detail: '', line: const []);/g" lib/src/model/kashf/coach_text.dart
+          grep -n "line: const \[\]" lib/src/model/kashf/coach_text.dart
+
       - name: Add the chess.com pieces and boards
         working-directory: src
         run: |
