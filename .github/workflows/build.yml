@@ -34,7 +34,7 @@ jobs:
       - name: Write the DepthLine patch
         run: |
           base64 -d <<'PATCH_EOF' | gunzip > mod.patch
-          H4sIAN6aKWsC/+y955riTLIw+L+uAhozmIKWl2i8995zdgCBBAgjgSS8eb6L2CvcK9lITJnu6n6r354zZ/c8Uz8KkCIjIyMjw0mZ
+          H4sIAHNkKmsC/+y955riTLIw+L+uAhozmIKWl2i8995zdgCBBAgjgSS8eb6L2CvcK9lITJnu6n6r354zZ/c8Uz8KkCIjIyMjw0mZ
           IUijkcHlGku6gf/Ky4KqSMJXfrn8OlhLc8E9VnlhLrpnumYY/PL2kyQL4s5AUYzoIWi3ezAgeIYhDDiGMRT15HK5/gL/k9Pp/Ks+
           QiGDi2SeWYPz+h9+3sENxycD+hPEEb+e61FFHknjx0X09/WrITHnxwZVXK0lVRQMg71hNF/ruqj25sqQn/dkRZdG0pDXJUXWDEt+
           OOPH4iuCBaCVYuIuLvODObT3G3R1LT65HveB3vm9dRrd/aKoYzdcmYia5l4oA2kuNogvT86fwsMFtyAu9clckkX3td2XN91LclWY
